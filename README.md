@@ -1,20 +1,53 @@
 # GoHealth Backend
 
-Versioned Supabase backend source for GoHealth iOS and Web. Initial import is a byte-for-byte copy of the `supabase/` directory from `hannihalabi/gohealth-web` at commit `b3fde80f6b2f273854aa3df5a663534e0821c2f5`.
+Enda källan för GoHealths Supabase-backend: migrationer, RLS, RPC:er, Edge Functions, tester och kontrakt. iOS-appen ([gohealth-ios](https://github.com/hannihalabi/gohealth-ios)) och portalen ([gohealth-web](https://github.com/hannihalabi/gohealth-web)) använder den. Ingen annan kopia av SQL-koden ska finnas.
 
-## Transition status
+## Läge 2026-12-08
 
-This repository is the intended home for backend code; the existing web copy is retained temporarily for backwards compatibility. Do not edit the two copies independently. No hosted database changes, migrations or function deployments are part of this import.
+- **Migrationerna = driften.** Alla 52 filer i `supabase/migrations/` har samma versions-id och namn som historiken i driften (projekt `eobycmemrstuivpchqcu`). `20261122112835_patient_account_deletion.sql` (kontoradering i appen) fanns tidigare bara i driften och är nu inlagd med exakt samma text.
+- **Schemat = driften.** Ett fingeravtryck av databasen byggd från migrationerna är identiskt med driftens för funktioner, kolumner, policyer, rättigheter, index, triggers och lagringsytor (`scripts/fingerprint.sql`, kontrollerat 2026-12-08, bara läsning).
+- **Känd avvikelse, avsiktlig:** `clinical_private.portal_settings.mfa_required` är `false` i driften. Det är lösenordsbetan för testdriften, ägarens beslut 2026-12-08. Migrationerna skapar `true`. **Sätt `true` innan riktiga patientuppgifter hanteras.**
+- Driftändringar (`db push`, deploy av funktioner, inställningar) görs bara efter ägarens uttryckliga godkännande. Eftersom versionerna stämmer ska `supabase migration list` visa alla 52 som körda och `db push --dry-run` inget nytt.
 
-**Deployment hold:** 51 source migrations versus 52 hosted migration records, with only 15 matching version IDs at inventory. Do not run `supabase db push`, `migration repair`, `db reset` against a remote database, or deploy functions until migration history and source SQL are reconciled and tested on an isolated environment. The hosted database is not reproducible from this snapshot alone.
+## Innehåll
 
-## Layout
+| Sökväg | Vad |
+|---|---|
+| `supabase/migrations/` | `<version>_<namn>.sql` i driftens ordning. En ändring blir en ny fil med senare id (`supabase migration new <namn>`). Ändra aldrig en fil som har körts i driften. |
+| `supabase/functions/` | Edge Functions (`analyze-meal`). |
+| `supabase/tests/` | SQL-regressionstester. Varje fil körs i en transaktion som rullas tillbaka, med syntetiska data. |
+| `contracts/rpc.json` | Alla publika funktioner: argument, returtyp, vem som får köra dem och vem som anropar dem (ios, web, edge:…). |
+| `contracts/fixtures/` | Verkliga svar på appens anrop, skapade från syntetiska data. iOS-testerna avkodar dem med appens egna typer. |
+| `scripts/check-client-calls.mjs` | Kontrollerar att iOS-appen och portalen bara anropar listade funktioner med listade parametrar. |
+| `scripts/fingerprint.sql`, `scripts/fingerprint.mjs` | Jämför schemat från migrationerna med en annan databas, till exempel driften. |
+| `tests/` | Testkörarna (lokal PGlite, ansluter aldrig till driften). |
 
-- `supabase/migrations/`: existing SQL migration source, including access policies and RPCs.
-- `supabase/functions/`: Edge Function source.
-- `supabase/tests/`: existing SQL regression tests.
-- `supabase/*.sql.example`: provisioning examples, not automated deployment steps.
+## Kör
 
-## Verification
+```sh
+npm ci
+npm test            # 52 migrationer i driftens ordning, alla testfiler och kontrakten
+npm run check:ios   # kräver ../gohealth-ios eller GOHEALTH_IOS_DIR
+npm run check:web   # kräver ../gohealth-web eller GOHEALTH_WEB_DIR
+```
 
-The regression runner is copied from `gohealth-web/clinician/tests/database.mjs`, preserving its original explicit migration/test order and adjusting only file paths. Run `npm ci` then `npm test` from the backend repository root. This is a local PGlite regression suite, not a full Supabase integration suite; it runs the original subset of migration and test files and never connects to the hosted database. Before removing the web copy, run the original suite and the suite against this repository, compare results, and verify web typecheck/build and app-to-backend smoke tests against synthetic data in a separate environment. Review the migration history before any hosted deployment. Do not store keys, real patient data, exports, or live database dumps here.
+Jämför med driften: kör `scripts/fingerprint.sql` i Supabase SQL Editor (den läser bara struktur), spara resultatet som `prod.json` och kör `npm run fingerprint -- --compare prod.json`. I dag ska enda skillnaden vara `settings portal_mfa_required`.
+
+## Ändra något som apparna använder
+
+1. Skriv en ny migration och tester.
+2. Kör `npm run contracts:update` och granska ändringarna i `contracts/`.
+3. Gör samma ändring i gohealth-ios och gohealth-web på en gren med **samma namn**. CI i alla tre repos kontrollerar dem mot varandra.
+4. Merge backend först, driftsätt med ägarens godkännande, och merge sedan apparna.
+
+En brytande ändring blir en ny funktion med versionsnummer (`_v4` och så vidare). Den gamla ligger kvar så länge installerade appar använder den, minst 90 dagar.
+
+## Gemensamma regler för hälsodata
+
+- **Sömn.** En natt hör till morgonen den slutar: sömn som slutar före kl. 12 räknas till samma dag, i Europe/Stockholm. Känd kantfall: exakt 12:00:00 räknas till samma morgon i översiktens "senaste natt" men till nästa dag i dagssummorna.
+- **Steg.** Steg räknas per svenskt kalenderdygn. Appen skickar dygnssummor där Garmin går före telefonen när klockan har burits.
+- **Tider och omsändning.** Alla tider skickas som ISO 8601 i UTC. Synken tål omsändning eftersom den nycklas på (patient, `source_id`), och nya dygnssummor ersätter äldre bara om de är nyare.
+
+## CI
+
+`.github/workflows/ci.yml` kör `npm test` och kontrollerar iOS- och webbkoden mot `contracts/rpc.json`. Den använder appgrenen med samma namn som backendgrenen om en sådan finns, annars `main`.

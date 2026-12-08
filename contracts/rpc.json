@@ -1,0 +1,1115 @@
+{
+  "about": "Every public database function, its arguments and who calls it. Checked against the migrations by tests/contracts.mjs and against client code by scripts/check-client-calls.mjs. callers: ios = gohealth-ios, web = gohealth-web (clinician/), edge:<name> = supabase/functions/<name>.",
+  "edge_functions": {
+    "analyze-meal": {
+      "callers": [
+        "ios"
+      ],
+      "fixture": "fixtures/analyze-meal.json"
+    }
+  },
+  "storage_buckets": {
+    "clinical-ct-archives": {
+      "callers": [
+        "ios",
+        "web"
+      ]
+    }
+  },
+  "functions": {
+    "clinician_activity_log": {
+      "args": [
+        {
+          "name": "p_organization_id",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_mode",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_args",
+          "type": "jsonb",
+          "default": true
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_administration": {
+      "args": [
+        {
+          "name": "p_action",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_args",
+          "type": "jsonb",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_announcements": {
+      "args": [
+        {
+          "name": "p_organization_id",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_action",
+          "type": "text",
+          "default": true
+        },
+        {
+          "name": "p_args",
+          "type": "jsonb",
+          "default": true
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_annul_record": {
+      "args": [
+        {
+          "name": "p_record",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_reason",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_confirm",
+          "type": "text",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_calendar": {
+      "args": [
+        {
+          "name": "p_action",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_args",
+          "type": "jsonb",
+          "default": true
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_certificates": {
+      "args": [
+        {
+          "name": "p_action",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_args",
+          "type": "jsonb",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_colleagues": {
+      "args": [],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_consultation": {
+      "args": [
+        {
+          "name": "p_action",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_args",
+          "type": "jsonb",
+          "default": true
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_ct_archive": {
+      "args": [
+        {
+          "name": "p_action",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_args",
+          "type": "jsonb",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_database_health": {
+      "args": [
+        {
+          "name": "p_organization_id",
+          "type": "uuid",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_decide_pipeline": {
+      "args": [
+        {
+          "name": "p_organization_id",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_kind",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_id",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_decision",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_revision",
+          "type": "integer",
+          "default": false
+        },
+        {
+          "name": "p_attested",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_health_trend": {
+      "args": [
+        {
+          "name": "p_patient",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_days",
+          "type": "integer",
+          "default": true
+        },
+        {
+          "name": "p_bucket",
+          "type": "text",
+          "default": true
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_health_v3": {
+      "args": [
+        {
+          "name": "p_patient",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_kind",
+          "type": "text",
+          "default": true
+        },
+        {
+          "name": "p_cursor",
+          "type": "jsonb",
+          "default": true
+        },
+        {
+          "name": "p_mode",
+          "type": "text",
+          "default": true
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_leadership": {
+      "args": [
+        {
+          "name": "p_organization_id",
+          "type": "uuid",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_list_patients": {
+      "args": [
+        {
+          "name": "p_query",
+          "type": "text",
+          "default": true
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [],
+      "note": "Legacy: the portal uses clinician_patient_directory since 2026-11-22."
+    },
+    "clinician_message_inbox": {
+      "args": [
+        {
+          "name": "p_action",
+          "type": "text",
+          "default": true
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_overview": {
+      "args": [],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_patient": {
+      "args": [
+        {
+          "name": "p_patient",
+          "type": "uuid",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_patient_contact": {
+      "args": [
+        {
+          "name": "p_patient",
+          "type": "uuid",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_patient_directory": {
+      "args": [
+        {
+          "name": "p_query",
+          "type": "text",
+          "default": true
+        },
+        {
+          "name": "p_scope",
+          "type": "text",
+          "default": true
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_patient_history": {
+      "args": [
+        {
+          "name": "p_patient",
+          "type": "uuid",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_patient_messages": {
+      "args": [
+        {
+          "name": "p_action",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_args",
+          "type": "jsonb",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_patient_metric_count": {
+      "args": [
+        {
+          "name": "p_patient",
+          "type": "uuid",
+          "default": false
+        }
+      ],
+      "returns": "integer",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_patient_pipeline": {
+      "args": [
+        {
+          "name": "p_organization_id",
+          "type": "uuid",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_pending_attestations": {
+      "args": [],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_publish_record": {
+      "args": [
+        {
+          "name": "p_id",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_revision",
+          "type": "integer",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_quick_replies": {
+      "args": [
+        {
+          "name": "p_action",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_args",
+          "type": "jsonb",
+          "default": true
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_review_deviation": {
+      "args": [
+        {
+          "name": "p_args",
+          "type": "jsonb",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_save_record": {
+      "args": [
+        {
+          "name": "p_patient",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_kind",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_payload",
+          "type": "jsonb",
+          "default": false
+        },
+        {
+          "name": "p_id",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_revision",
+          "type": "integer",
+          "default": false
+        },
+        {
+          "name": "p_replaces",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_reason",
+          "type": "text",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_session": {
+      "args": [],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_set_care_team": {
+      "args": [
+        {
+          "name": "p_organization_id",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_nurse_id",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_doctor_id",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_revision",
+          "type": "integer",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_set_leadership": {
+      "args": [
+        {
+          "name": "p_organization_id",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_role",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_name",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_revision",
+          "type": "integer",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_set_patient_contact": {
+      "args": [
+        {
+          "name": "p_patient",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_phone",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_email",
+          "type": "text",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_set_phone": {
+      "args": [
+        {
+          "name": "p_phone",
+          "type": "text",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_system_overview": {
+      "args": [
+        {
+          "name": "p_organization_id",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_member_portal",
+          "type": "text",
+          "default": true
+        },
+        {
+          "name": "p_member_offset",
+          "type": "integer",
+          "default": true
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_vital_history": {
+      "args": [
+        {
+          "name": "p_patient",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_kind",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_before_at",
+          "type": "timestamp with time zone",
+          "default": false
+        },
+        {
+          "name": "p_before_id",
+          "type": "uuid",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "web"
+      ]
+    },
+    "clinician_vitals_v2": {
+      "args": [
+        {
+          "name": "p_patient",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_kind",
+          "type": "text",
+          "default": true
+        },
+        {
+          "name": "p_cursor",
+          "type": "jsonb",
+          "default": true
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [],
+      "note": "Legacy: the portal uses clinician_health_v3 since 2026-11-21."
+    },
+    "gohealth_book_time": {
+      "args": [
+        {
+          "name": "p_booking",
+          "type": "uuid",
+          "default": false
+        },
+        {
+          "name": "p_slot",
+          "type": "uuid",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "ios"
+      ]
+    },
+    "gohealth_booking_slots": {
+      "args": [
+        {
+          "name": "p_booking",
+          "type": "uuid",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "ios"
+      ]
+    },
+    "gohealth_claim_meal_analysis": {
+      "args": [],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "edge:analyze-meal"
+      ],
+      "note": "Called by the analyze-meal Edge Function with the patient's token."
+    },
+    "gohealth_complete_onboarding": {
+      "args": [
+        {
+          "name": "p_name",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_identity",
+          "type": "text",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [],
+      "note": "Not called by the iOS app yet: patients are created by an administrator in the portal. Keep until the app's onboarding decision is made."
+    },
+    "gohealth_delete_account": {
+      "args": [],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "ios"
+      ]
+    },
+    "gohealth_ingest_vitals": {
+      "args": [
+        {
+          "name": "p_samples",
+          "type": "jsonb",
+          "default": false
+        },
+        {
+          "name": "p_deleted",
+          "type": "jsonb",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [],
+      "note": "Legacy: only early test builds before build 7 called it. Remove when no such install remains."
+    },
+    "gohealth_ingest_vitals_v2": {
+      "args": [
+        {
+          "name": "p_samples",
+          "type": "jsonb",
+          "default": false
+        },
+        {
+          "name": "p_deleted",
+          "type": "jsonb",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [],
+      "note": "Legacy: only early test builds before build 7 called it. Remove when no such install remains."
+    },
+    "gohealth_mark_messages_read": {
+      "args": [],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "ios"
+      ]
+    },
+    "gohealth_messages": {
+      "args": [],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "ios"
+      ]
+    },
+    "gohealth_onboarding_status": {
+      "args": [],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [],
+      "note": "Not called by the iOS app yet (see gohealth_complete_onboarding)."
+    },
+    "gohealth_patient_data": {
+      "args": [],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "ios"
+      ]
+    },
+    "gohealth_send_message": {
+      "args": [
+        {
+          "name": "p_body",
+          "type": "text",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "ios"
+      ]
+    },
+    "gohealth_sync_health_v3": {
+      "args": [
+        {
+          "name": "p_samples",
+          "type": "jsonb",
+          "default": false
+        },
+        {
+          "name": "p_deleted",
+          "type": "jsonb",
+          "default": false
+        },
+        {
+          "name": "p_display",
+          "type": "jsonb",
+          "default": true
+        },
+        {
+          "name": "p_state",
+          "type": "text",
+          "default": true
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "ios"
+      ]
+    },
+    "gohealth_unbook_time": {
+      "args": [
+        {
+          "name": "p_booking",
+          "type": "uuid",
+          "default": false
+        }
+      ],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "ios"
+      ]
+    },
+    "submit_application": {
+      "args": [
+        {
+          "name": "p_name",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_email",
+          "type": "text",
+          "default": false
+        },
+        {
+          "name": "p_message",
+          "type": "text",
+          "default": true
+        }
+      ],
+      "returns": "jsonb",
+      "security": "definer",
+      "executable_by": [
+        "anon",
+        "authenticated"
+      ],
+      "callers": [],
+      "note": "Public application form (anon). No caller in gohealth-web or gohealth-ios; reserved for the public website."
+    }
+  }
+}

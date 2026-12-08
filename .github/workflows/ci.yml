@@ -1,0 +1,52 @@
+name: Backend
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  database:
+    name: Migrations, tests and contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+  clients:
+    name: iOS and web call only what the backend provides
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # A coordinated change uses the same branch name in every repository; otherwise main is checked.
+      - name: Choose client branches
+        id: refs
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          for repo in gohealth-ios gohealth-web; do
+            if git ls-remote --exit-code --heads "https://github.com/hannihalabi/$repo.git" "$BRANCH" >/dev/null; then ref="$BRANCH"; else ref=main; fi
+            echo "${repo#gohealth-}=$ref" >> "$GITHUB_OUTPUT"
+            echo "$repo: $ref"
+          done
+      - uses: actions/checkout@v4
+        with:
+          repository: hannihalabi/gohealth-ios
+          ref: ${{ steps.refs.outputs.ios }}
+          path: clients/gohealth-ios
+      - uses: actions/checkout@v4
+        with:
+          repository: hannihalabi/gohealth-web
+          ref: ${{ steps.refs.outputs.web }}
+          path: clients/gohealth-web
+      - run: node scripts/check-client-calls.mjs ios clients/gohealth-ios
+      - run: node scripts/check-client-calls.mjs web clients/gohealth-web

@@ -1,11 +1,16 @@
 {
   "name": "gohealth-backend",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/database.mjs",
-    "test:database": "node tests/database.mjs"
+    "test": "node tests/database.mjs && node tests/contracts.mjs",
+    "test:database": "node tests/database.mjs",
+    "contracts": "node tests/contracts.mjs",
+    "contracts:update": "node tests/contracts.mjs --update",
+    "check:ios": "node scripts/check-client-calls.mjs ios ${GOHEALTH_IOS_DIR:-../gohealth-ios}",
+    "check:web": "node scripts/check-client-calls.mjs web ${GOHEALTH_WEB_DIR:-../gohealth-web}",
+    "fingerprint": "node scripts/fingerprint.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.16"
