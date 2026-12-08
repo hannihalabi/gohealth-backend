@@ -1,0 +1,3 @@
+# GoHealth backend agent rules
+
+Read README.md before making changes. This is a staged import, not a deployable migration baseline. Do not run remote migrations, repair migration history, deploy functions, or change hosted configuration until migration reconciliation and isolated tests have passed and a human has approved deployment. Never commit secrets, patient data or live exports. Preserve API contracts, RLS, permissions and migration ordering; coordinate changes with iOS and Web. During the transition do not edit duplicate SQL copies independently. Use a separate branch and PR; report actual tests and any unverified behavior.

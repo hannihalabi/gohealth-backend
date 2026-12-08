@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+node_modules/
+*.dump
+*.backup
+*.pem
+*.key
