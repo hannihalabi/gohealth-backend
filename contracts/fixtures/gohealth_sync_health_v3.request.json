@@ -22,7 +22,6 @@
     {
       "source_id": "5c0c8f1e-1d3a-4a51-9e0b-3f2a9b7c6d02",
       "kind": "sleep",
-      "value": null,
       "unit": "interval",
       "start_at": "2026-12-06T22:30:00Z",
       "end_at": "2026-12-07T05:45:00Z",
@@ -59,7 +58,9 @@
       }
     }
   ],
-  "p_deleted": ["5c0c8f1e-1d3a-4a51-9e0b-3f2a9b7c6d99"],
+  "p_deleted": [
+    "5c0c8f1e-1d3a-4a51-9e0b-3f2a9b7c6d99"
+  ],
   "p_display": [
     {
       "event_id": "5c0c8f1e-1d3a-4a51-9e0b-3f2a9b7c6e01",
