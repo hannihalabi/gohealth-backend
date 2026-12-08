@@ -1,0 +1,13 @@
+{
+  "name": "gohealth-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/database.mjs",
+    "test:database": "node tests/database.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.16"
+  }
+}
