@@ -1,0 +1,91 @@
+{
+  "p_samples": [
+    {
+      "source_id": "5c0c8f1e-1d3a-4a51-9e0b-3f2a9b7c6d01",
+      "kind": "heart-rate",
+      "value": 62,
+      "unit": "slag/min",
+      "start_at": "2026-12-07T08:00:00Z",
+      "end_at": "2026-12-07T08:00:00Z",
+      "source": "Apple Watch · com.apple.health",
+      "definition": "heart-rate",
+      "metadata": {
+        "title": "Puls",
+        "display_unit": "slag/min",
+        "healthkit_type": "HKQuantityTypeIdentifierHeartRate",
+        "source_bundle": "com.apple.health",
+        "source_version": "11.0",
+        "user_entered": false,
+        "sample_class": "HKQuantitySample"
+      }
+    },
+    {
+      "source_id": "5c0c8f1e-1d3a-4a51-9e0b-3f2a9b7c6d02",
+      "kind": "sleep",
+      "unit": "interval",
+      "start_at": "2026-12-06T22:30:00Z",
+      "end_at": "2026-12-07T05:45:00Z",
+      "source": "Apple Watch · com.apple.health",
+      "definition": "asleep-core",
+      "metadata": {
+        "title": "Registrerad sömn",
+        "display_unit": "",
+        "healthkit_type": "HKCategoryTypeIdentifierSleepAnalysis",
+        "source_bundle": "com.apple.health",
+        "source_version": "11.0",
+        "user_entered": false,
+        "sample_class": "HKCategorySample",
+        "category_value": 3
+      }
+    },
+    {
+      "source_id": "5c0c8f1e-1d3a-4a51-9e0b-3f2a9b7c6d03",
+      "kind": "steps",
+      "value": 8412,
+      "unit": "count",
+      "start_at": "2026-12-06T23:00:00.000Z",
+      "end_at": "2026-12-07T22:59:59.000Z",
+      "source": "Apple Hälsa",
+      "definition": "steps-daily",
+      "metadata": {
+        "title": "Steg per dag",
+        "display_unit": "steg",
+        "healthkit_type": "HKQuantityTypeIdentifierStepCount",
+        "source_bundle": "com.apple.HealthKit",
+        "user_entered": false,
+        "sample_class": "HKStatisticsCollection",
+        "observed_at": "2026-12-08T07:00:00.000Z"
+      }
+    }
+  ],
+  "p_deleted": [
+    "5c0c8f1e-1d3a-4a51-9e0b-3f2a9b7c6d99"
+  ],
+  "p_display": [
+    {
+      "event_id": "5c0c8f1e-1d3a-4a51-9e0b-3f2a9b7c6e01",
+      "key": "resting-heart-rate",
+      "display_kind": "current",
+      "title": "Vilopuls",
+      "section": "Hjärta",
+      "value": "54",
+      "unit": "slag/min",
+      "source": "Apple Watch · idag 07:12",
+      "observed_at": "2026-12-08T07:00:00.000Z"
+    },
+    {
+      "event_id": "5c0c8f1e-1d3a-4a51-9e0b-3f2a9b7c6e02",
+      "key": "fev1-fvc",
+      "display_kind": "history",
+      "title": "FEV₁/FVC",
+      "section": "Lungfunktion",
+      "value": "78",
+      "unit": "%",
+      "source": "Spirometer",
+      "measured_at": "2026-12-05T09:30:00.000Z",
+      "observed_at": "2026-12-08T07:00:00.000Z",
+      "record_id": "spirometry-1"
+    }
+  ],
+  "p_state": "complete"
+}

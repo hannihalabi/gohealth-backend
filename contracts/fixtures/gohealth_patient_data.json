@@ -1,0 +1,105 @@
+{
+  "records": [
+    {
+      "id": "4d33fff5-2489-4378-b334-447372fe260f",
+      "kind": "imaging",
+      "status": "published",
+      "payload": {
+        "title": "DT thorax",
+        "source": "Syntetiskt labb",
+        "comment": "",
+        "studyId": "",
+        "bodyPart": "Thorax",
+        "modality": "CT",
+        "sampledAt": "2026-12-01T08:30:00Z",
+        "conclusion": "Syntetiskt utlåtande."
+      },
+      "version": 1,
+      "revision": 2,
+      "created_at": "2026-12-08T11:41:31.122+00:00",
+      "patient_id": "c3000000-0000-4000-8000-000000000001",
+      "annulled_at": null,
+      "annulled_by": null,
+      "replaces_id": null,
+      "published_at": "2026-12-08T11:41:31.124+00:00",
+      "image_archive": {
+        "id": "a148370c-0a9e-4343-8681-54fdda35c4af",
+        "size": 1000,
+        "imageCount": 3
+      },
+      "superseded_at": null,
+      "annulment_reason": null,
+      "correction_reason": null
+    },
+    {
+      "id": "5d9e7516-e7b6-42f0-b5e9-527ca59bb43c",
+      "kind": "vaccination",
+      "status": "published",
+      "payload": {
+        "dose": "1",
+        "batch": "SYN-1",
+        "title": "Vaccination",
+        "source": "Syntetiskt labb",
+        "comment": "",
+        "vaccine": "Influensa",
+        "location": "Vänster överarm",
+        "sampledAt": "2026-12-01T08:30:00Z"
+      },
+      "version": 1,
+      "revision": 2,
+      "created_at": "2026-12-08T11:41:31.116+00:00",
+      "patient_id": "c3000000-0000-4000-8000-000000000001",
+      "annulled_at": null,
+      "annulled_by": null,
+      "replaces_id": null,
+      "published_at": "2026-12-08T11:41:31.117+00:00",
+      "superseded_at": null,
+      "annulment_reason": null,
+      "correction_reason": null
+    },
+    {
+      "id": "73c0c019-6ddf-47c8-aaf9-47ea158268a4",
+      "kind": "lab",
+      "status": "published",
+      "payload": {
+        "title": "Sköldkörtelprover",
+        "source": "Syntetiskt labb",
+        "comment": "",
+        "sampledAt": "2026-12-01T08:30:00Z",
+        "observations": [
+          {
+            "code": "tsh",
+            "name": "TSH",
+            "unit": "mIU/L",
+            "value": "2.1",
+            "comparator": "=",
+            "referenceLow": 0.4,
+            "referenceHigh": 4,
+            "referenceText": ""
+          },
+          {
+            "code": "free-t4",
+            "name": "Fritt T4",
+            "unit": "pmol/L",
+            "value": "15",
+            "comparator": "<",
+            "referenceLow": null,
+            "referenceHigh": null,
+            "referenceText": "12–22"
+          }
+        ]
+      },
+      "version": 1,
+      "revision": 2,
+      "created_at": "2026-12-08T11:41:31.105+00:00",
+      "patient_id": "c3000000-0000-4000-8000-000000000001",
+      "annulled_at": null,
+      "annulled_by": null,
+      "replaces_id": null,
+      "published_at": "2026-12-08T11:41:31.113+00:00",
+      "superseded_at": null,
+      "annulment_reason": null,
+      "correction_reason": null
+    }
+  ]
+}

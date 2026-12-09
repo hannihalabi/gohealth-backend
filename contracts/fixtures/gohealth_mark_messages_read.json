@@ -1,0 +1,64 @@
+{
+  "messages": [
+    {
+      "id": "a82df1f7-6e29-4243-95dd-1e60ebdf12f8",
+      "body": "Hej! Välj en tid för videosamtal.",
+      "kind": "text",
+      "sender": "clinician",
+      "booking": null,
+      "read_at": "2026-12-08T11:41:31.147Z",
+      "created_at": "2026-12-08T11:41:31.130Z",
+      "author_name": "Dr Test Kontrakt"
+    },
+    {
+      "id": "007e9b5e-6391-47df-a3ec-772ff6d1f96e",
+      "body": "Välj en tid för videosamtal nedan.",
+      "kind": "booking",
+      "sender": "clinician",
+      "booking": {
+        "id": "4ebda0c6-7049-47a2-8f7c-a8188168740c",
+        "status": "booked",
+        "ends_at": "2026-12-09T08:20:00.000Z",
+        "starts_at": "2026-12-09T08:00:00.000Z",
+        "can_unbook": true,
+        "visit_type": "video",
+        "clinician_name": "Dr Test Kontrakt"
+      },
+      "read_at": "2026-12-08T11:41:31.147Z",
+      "created_at": "2026-12-08T11:41:31.133Z",
+      "author_name": "Dr Test Kontrakt"
+    },
+    {
+      "id": "e3dcbb91-a4c2-4683-94c0-ce6d07025edb",
+      "body": "Bokade ons 9 dec 09:00–09:20 · Videosamtal",
+      "kind": "booked",
+      "sender": "patient",
+      "booking": null,
+      "read_at": null,
+      "created_at": "2026-12-08T11:41:31.141Z",
+      "author_name": "Syntetisk Patient"
+    },
+    {
+      "id": "2bae3ae6-558e-4b2d-b762-ed9d6004a0cb",
+      "body": "Tack, det passar bra.",
+      "kind": "text",
+      "sender": "patient",
+      "booking": null,
+      "read_at": null,
+      "created_at": "2026-12-08T11:41:31.145Z",
+      "author_name": "Syntetisk Patient"
+    }
+  ],
+  "upcoming": [
+    {
+      "id": "4ebda0c6-7049-47a2-8f7c-a8188168740c",
+      "status": "booked",
+      "ends_at": "2026-12-09T08:20:00.000Z",
+      "starts_at": "2026-12-09T08:00:00.000Z",
+      "can_unbook": true,
+      "visit_type": "video",
+      "clinician_name": "Dr Test Kontrakt"
+    }
+  ],
+  "can_reply": true
+}
