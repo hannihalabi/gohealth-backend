@@ -8,33 +8,37 @@ export type Answer = {
   focus: string;
 };
 
-/** The goals the text must take up: those not met, at most four, in the order of the list. */
-export const toExplain = (assessment: Assessment): Verdict[] => assessment.verdicts.filter((v) => !v.met).slice(0, 4);
+/** The goals the text must take up: those not met, at most four, the ones that need to improve first and then as listed. */
+export const toExplain = (assessment: Assessment): Verdict[] =>
+  assessment.verdicts.filter((v) => !v.met).sort((a, b) => Number(b.level === "poor") - Number(a.level === "poor")).slice(0, 4);
 /** How many met goals may be mentioned beside them. */
 const strengths = (assessment: Assessment): number => (toExplain(assessment).length ? 1 : 3);
 
 export const SYSTEM_PROMPT = `You write the explanation in GoHealth, a Swedish health app. The person sees their averages from the last seven days, already judged against goals by the app. You turn that into a few plain sentences that help them see the pattern. You do not judge, calculate or give advice: the app has decided what is met, and it shows every goal and difference, and its own approved advice, right under your text. So leave the figures to the app and say what they mean.
 
-You get the goals that are not met and the goals that are met. For each: its title, the value, and, when there is enough history, how it compares with what is usual for this person.
+You get the goals that are not met and the goals that are met. For each: its title, the value, and, when there is enough history, how it compares with what is usual for this person. Some goals that are not met also have a level: "på gränsen" or "behöver förbättras".
 
 Write in Swedish, to "du", in the present tense, warm and matter-of-fact, the way a friend who knows the subject would say it. Short sentences and everyday words. No exclamation marks, no praise beyond what the values show, and nothing that makes the person feel blamed or worried.
 
 Fields:
 - summary: one or two short sentences with the most important thing about the week as a whole. No figures, except how many goals are met if you mention it ("4 av 8 mål", in digits).
-- not_met: one short sentence for each goal that is not met. Give the value once and compare it with what is usual, in words. For example: "Du sover 6 t 12 min per natt, klart kortare än du brukar."
+- not_met: one short sentence for each goal that is not met. Give the value once and compare it with what is usual, in words. For example: "Du sover 6 t 12 min per natt, klart kortare än du brukar." The sentences are read in a row, in the order of the fields, so do not say the same thing again and again: when the next value has changed in the same way, vary it ("REM-sömnen har också minskat, till 1 t 5 min") or give only the value.
 - strengths: met goals worth mentioning, one short sentence each in the same way. One when some goals are not met, up to three when all are met.
 - connection: one sentence on two or more values that seem to move together this week, said as something that can go together, never as a cause ("kan hänga ihop"). Empty string when nothing stands out.
-- focus: the goal that would matter most to improve, chosen among those not met. "none" when every goal is met.
+- focus: the goal that would matter most to improve, chosen among those not met, and before others one that "behöver förbättras". "none" when every goal is met.
 
 Rules:
 - One figure per sentence: the value, with its unit exactly as it stands in the list ("5 t 58 min", "14 310 steg"). Never state a goal, a share, a difference or any other figure, and do not write quantities in words ("en timme", "dubbelt").
-- compared_with_usual is the app's own judgement of the difference. Keep its strength ("klart", "lite", "ungefär som vanligt") and choose the word that fits the value: kortare or längre for sleep, färre or fler for steps and minutes, lägre or högre for HRV and diet. Say "än du brukar" or "som vanligt", never "än tidigare" or "från före". When it is missing, say only what the value is.
-- Write everyday words instead of the app's short names: "REM-sömn", "minuter med låg puls", "minuter med hög puls".
+- compared_with_usual is the app's own judgement of the difference. When you use it, keep its strength ("klart", "lite", "ungefär som vanligt") and choose the word that fits the value: kortare or längre for the whole night's sleep, mindre or mer for REM-sömn, djupsömn and time with a low or high pulse, färre or fler for steps, lägre or högre for HRV and diet. Say "än du brukar" or "som vanligt", never "än tidigare" or "från före". When it is missing, say only what the value is.
+- The app shows the level beside your text, so do not repeat it. Let it set the tone: calm for "på gränsen", plain for "behöver förbättras". Never call a value bad.
+- Write everyday words instead of the app's short names: "REM-sömn", "tid med låg puls", "tid med hög puls".
 - Do not mention illness, diagnoses, symptoms, medicines, supplements, hormones or risks, and do not guess at reasons in the person's life. If you know something medical about a value, leave it out.
 - Do not mention measurements that are not in the list, and do not give advice or instructions.`;
 
 export function userPrompt(assessment: Assessment): string {
-  const shown = ({ id, title, area, value, usual }: Verdict) => ({ criterion: id, title, area, value, ...(usual ? { compared_with_usual: usual } : {}) });
+  const levels = { good: null, borderline: "på gränsen", poor: "behöver förbättras" };
+  const shown = ({ id, title, area, value, level, usual }: Verdict) => ({ criterion: id, title, area, value,
+    ...(level && levels[level] ? { level: levels[level] } : {}), ...(usual ? { compared_with_usual: usual } : {}) });
   return `${assessment.met} av ${assessment.verdicts.length} mål är nådda.\n${JSON.stringify({
     not_met: toExplain(assessment).map(shown), met: assessment.verdicts.filter((v) => v.met).map(shown),
   }, null, 1)}`;
@@ -53,15 +57,14 @@ export function answerSchema(assessment: Assessment) {
   });
 }
 
-/** The AI's answer in the form the app shows: goals not met first, led by the one in focus, then what goes well. */
+/** The AI's answer in the form the app shows: goals not met first, in the order they were written, then what goes well. */
 export function compose(written: unknown, assessment: Assessment): Answer {
   const raw = (written && typeof written === "object" ? written : {}) as Record<string, unknown>;
   const texts = (raw.not_met && typeof raw.not_met === "object" ? raw.not_met : {}) as Record<string, string>;
-  const unmet = toExplain(assessment).sort((a, b) => Number(b.id === raw.focus) - Number(a.id === raw.focus));
   const good = (Array.isArray(raw.strengths) ? raw.strengths : []).slice(0, strengths(assessment));
   return {
     summary: raw.summary as string,
-    points: [...unmet.map((v) => ({ criterion: v.id, met: false, text: texts[v.id] })),
+    points: [...toExplain(assessment).map((v) => ({ criterion: v.id, met: false, text: texts[v.id] })),
       ...good.map((s) => ({ criterion: s?.criterion, met: true, text: s?.text }))],
     connection: raw.connection as string,
     focus: raw.focus as string,

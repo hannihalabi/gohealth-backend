@@ -53,6 +53,7 @@ En brytande ändring blir en ny funktion med versionsnummer (`_v4` och så vidar
 Appen räknar, kriterierna bedömer och AI:n förklarar.
 
 - **`criteria.json`** är listan med gränser, källor och godkända råd. Ett kriterium ändras bara där. `status: proposal` betyder att ingen läkare har godkänt listan än.
+- **Nivåer:** `limit` är gränsen för bra och `borderline_from` skiljer "på gränsen" från "behöver förbättras". Den lägsta nivån används bara där forskningen säger vad som är för lite. Kriterier utan `borderline_from` har inga nivåer än.
 - **`assess.ts`** jämför värdena med kriterierna. AI:n avgör aldrig om ett mål är nått.
 - **`answer.ts`** har instruktionen till Claude och kontrollen av svaret. Claude får värdet och hur det är mot det vanliga ("klart mindre"), inte gränserna, så att varje mening har en siffra. Varje mål som inte nås har ett eget fält i svaret och kan inte utelämnas (högst fyra, i listans ordning). Ett svar stoppas om det har en siffra som inte finns i värdena, säger emot bedömningen eller använder medicinska ord. Då visas en färdig text i stället.
 - **Bara påhittade personer.** Testversionen svarar bara för exemplen i `examples.json` och nekar allt annat. Innan riktiga värden tas emot krävs godkända kriterier, samtycke i appen, avtal och konsekvensbedömning, en AI-tjänst inom EU och en egen dagskvot.

@@ -6,6 +6,9 @@ import list from "./criteria.json" with { type: "json" };
 export type Reading = { value: number; days: number; normal?: number; normal_days?: number; spread?: number };
 export type Values = Record<string, Reading | undefined>;
 
+/** "good" is met. null is a goal that is not met and has no levels yet. */
+export type Level = "good" | "borderline" | "poor" | null;
+
 export type Verdict = {
   id: string;
   title: string;
@@ -14,6 +17,7 @@ export type Verdict = {
   value: string;
   goal: string;
   met: boolean;
+  level: Level;
   days: number;
   /** The thirty days before, and the difference in words, when there is enough to compare with. */
   before: string | null;
@@ -33,7 +37,7 @@ export type Assessment = {
 
 type Criterion = {
   id: string; title: string; area: string; unit: string; source: string; advice: string;
-  rule: { type: string; limit?: number; half_spreads?: number };
+  rule: { type: string; limit?: number; half_spreads?: number; borderline_from?: number };
 };
 export const CRITERIA = list.criteria as Criterion[];
 
@@ -97,11 +101,14 @@ export function assess(values: Values): Assessment {
       limit = normal - (rule.half_spreads! * reading.spread) / 2;
       goal = `minst ${format(unit, limit)}, ditt normala är ${format(unit, normal)}`;
     }
+    // As they are shown, so that a value shown as the limit counts as reaching it.
+    const reaches = (least: number) => Math.round(reading.value) >= Math.round(least);
+    const met = reaches(limit);
     verdicts.push({
       id: criterion.id, title: criterion.title, area: criterion.area,
       value: format(unit, reading.value), goal,
-      // As they are shown, so that a value shown as the limit counts as reaching it.
-      met: Math.round(reading.value) >= Math.round(limit),
+      met,
+      level: met ? "good" : rule.borderline_from === undefined ? null : reaches(rule.borderline_from) ? "borderline" : "poor",
       days: reading.days,
       before: normal === null ? null : format(unit, normal),
       change: normal === null ? null : difference(unit, reading.value, normal),

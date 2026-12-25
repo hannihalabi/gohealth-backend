@@ -15,6 +15,7 @@ assert.equal(new Set(CRITERIA.map((c) => c.id)).size, CRITERIA.length, "unique c
 for (const c of CRITERIA) {
   assert.ok(c.source && c.advice && c.title && c.area, `${c.id} has a source and approved advice`);
   assert.ok(!/\d/.test(c.advice), `${c.id}: advice holds no numbers`);
+  assert.ok(c.rule.borderline_from === undefined || c.rule.borderline_from < c.rule.limit, `${c.id}: the levels are in order`);
 }
 for (const id of ["blood_tests", "glucose", "resting_pulse", "breathing"])
   assert.ok(!CRITERIA.some((c) => c.id === id), `${id} needs a clinician and is not in the lifestyle list`);
@@ -32,6 +33,14 @@ assert.deepEqual(of("utan-hrv").missing, ["HRV", "Kostbetyg"], "nothing measured
 const fresh = of("ny-anvandare");
 assert.deepEqual(fresh.verdicts.map((v) => v.id), ["sleep", "rem", "steps"], "HRV waits for a normal, one day of meals is too few");
 assert.equal(verdict(fresh, "sleep").before, null);
+// The levels: only sleep has one for too little, and what has no levels yet says so.
+const level = (id, value) => assess({ [id]: { value, days: 7, normal: 50, normal_days: 30, spread: 8 } }).verdicts[0].level;
+assert.deepEqual([420, 419.4, 360, 359.6, 359.4, 200].map((v) => level("sleep", v)), ["good", "borderline", "borderline", "borderline", "poor", "poor"]);
+assert.deepEqual([90, 89, 0].map((v) => level("rem", v)), ["good", "borderline", "borderline"]);
+assert.deepEqual([16, 15, 0].map((v) => level("deep", v)), ["good", "borderline", "borderline"]);
+assert.deepEqual([level("steps", 10000), level("steps", 100), level("hrv", 30)], ["good", null, null]);
+assert.deepEqual(short.verdicts.map((v) => v.level), ["poor", "borderline", "good", null, null, "good", "good", "good"]);
+assert.deepEqual([verdict(short, "low_pulse").value, verdict(short, "low_pulse").goal], ["9 t 21 min", "minst 12 t"]);
 // Compared with the person's own variation: within half a standard deviation is as usual, beyond a whole one is clear.
 assert.deepEqual(["sleep", "deep", "steps", "diet"].map((id) => verdict(short, id).usual), ["klart mindre", "ungefär som vanligt", "klart mer", "ungefär som vanligt"]);
 const usual = (value, spread = 40) => assess({ sleep: { value, days: 7, normal: 420, normal_days: 30, spread } }).verdicts[0].usual;
@@ -55,9 +64,9 @@ const written = {
   summary: "Du rör dig mycket den här veckan, men sömnen hinner inte med. 4 av 8 mål är nådda.",
   not_met: {
     sleep: "Du sover 5 t 58 min per natt, klart kortare än du brukar.",
-    rem: "REM-sömnen är 1 t 11 min, också klart kortare än du brukar.",
+    rem: "REM-sömnen har också minskat, till 1 t 11 min.",
     hrv: "HRV ligger på 43 ms, klart lägre än du brukar.",
-    low_pulse: "Du har 561 min med låg puls, klart färre än du brukar.",
+    low_pulse: "Tiden med låg puls är 9 t 21 min.",
   },
   strengths: [{ criterion: "steps", text: "Du går 14 310 steg om dagen, klart fler än du brukar." }],
   connection: "Kortare nätter och lägre HRV kan hänga ihop.",
@@ -65,7 +74,7 @@ const written = {
 };
 const good = compose(written, short);
 assert.deepEqual(good.points.map((p) => [p.criterion, p.met]), [["sleep", false], ["rem", false], ["hrv", false], ["low_pulse", false], ["steps", true]], "goals not met first");
-assert.equal(compose({ ...written, focus: "hrv" }, short).points[0].criterion, "hrv", "led by the one in focus");
+assert.equal(compose({ ...written, focus: "hrv" }, short).points[0].criterion, "sleep", "in the order they were written, so that \"också\" still fits");
 const second = { criterion: "diet", text: "Kostbetyget är 72 av 100, ungefär som vanligt." };
 assert.equal(compose({ ...written, strengths: [...written.strengths, second] }, short).points.length, 5, "one strength is enough");
 assert.equal(fault(good, short), null);
@@ -111,11 +120,15 @@ for (const { id } of examples) {
 // ---- What is asked ----
 const prompt = userPrompt(short);
 assert.ok(prompt.includes("5 t 58 min") && prompt.includes("klart mindre") && !prompt.includes("advice") && !prompt.includes("source"), "values, not advice");
+assert.ok(prompt.includes('"level": "behöver förbättras"') && prompt.includes('"level": "på gränsen"') && !/borderline|poor/.test(prompt), "the levels in words");
 assert.ok(!/minst|7 t 1 min|1 t 3 min/.test(prompt), "neither goals nor differences in figures, so the text cannot fill up with them");
 assert.ok(!/glucose|blood/.test(prompt + SYSTEM_PROMPT));
 assert.deepEqual(answerSchema(short).properties.not_met.required, ["sleep", "rem", "hrv", "low_pulse"], "each goal that is not met has its own field");
 assert.deepEqual(answerSchema(short).properties.strengths.items.properties.criterion.enum, ["deep", "high_pulse", "steps", "diet"]);
 assert.equal(answerSchema(of("i-balans")).properties.not_met, undefined);
+// What needs to improve comes before what is on the line, whatever the list says.
+const tired = assess({ sleep: { value: 300, days: 7 }, rem: { value: 40, days: 7 } });
+assert.deepEqual(answerSchema({ ...tired, verdicts: [...tired.verdicts].reverse() }).properties.not_met.required, ["sleep", "rem"]);
 // More than four goals not met: the first four of the list.
 const many = assess(Object.fromEntries(CRITERIA.map((c) => [c.id, { value: 1, days: 7, normal: 50, normal_days: 30, spread: 5 }])));
 assert.deepEqual([many.met, answerSchema(many).properties.not_met.required, answerSchema(many).properties.strengths], [0, ["sleep", "rem", "deep", "hrv"], undefined]);
@@ -138,6 +151,7 @@ async function ask(body, { signedIn = true, claim = "ok", written: reply = { tex
 const example = { example: "kort-somn" };
 const answer = await ask(example);
 assert.deepEqual([answer.status, answer.body.source, answer.body.met, answer.body.of, answer.claims], [200, "ai", 4, 8, 1]);
+assert.deepEqual(answer.body.criteria.slice(0, 4).map((c) => c.level), ["poor", "borderline", "good", null]);
 assert.equal(answer.body.advice.text, CRITERIA.find((c) => c.id === "sleep").advice, "the advice is the approved text");
 
 // The stored answer, which the iOS tests decode with the app's own type. `--update` rewrites it.
