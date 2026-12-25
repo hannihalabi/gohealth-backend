@@ -10,6 +10,7 @@
 // fixtures; review the diff, then update the clients in the same coordinated change.
 import { readFile, writeFile, readdir } from "node:fs/promises";
 import { buildDatabase } from "./build-database.mjs";
+import { FOOD_GROUPS, NUTRIENTS } from "../supabase/functions/analyze-meal/meal.ts";
 
 const update = process.argv.includes("--update");
 const contracts = new URL("../contracts/", import.meta.url);
@@ -154,14 +155,11 @@ try {
   await compareFixture("gohealth_delete_account", await call("select public.gohealth_delete_account() as r"));
 
   // ---- 3. analyze-meal: the example answer must use exactly the keys the function produces --------------
-  const source = await readFile(new URL("../supabase/functions/analyze-meal/index.ts", import.meta.url), "utf8");
-  const list_ = (name) => [...source.match(new RegExp(`export const ${name} = \\[([^\\]]*)\\]`))[1].matchAll(/"([a-z0-9_]+)"/g)].map((m) => m[1]);
   const meal = await readJson(new URL("analyze-meal.json", fixtures));
-  const nutrients = list_("NUTRIENTS"), groups = list_("FOOD_GROUPS");
   for (const item of meal.items) {
-    if (JSON.stringify(Object.keys(item.nutrients).sort()) !== JSON.stringify([...nutrients].sort()))
-      fail("analyze-meal.json: nutrients differ from NUTRIENTS in supabase/functions/analyze-meal/index.ts");
-    if (!groups.includes(item.food_group)) fail(`analyze-meal.json: unknown food_group ${item.food_group}`);
+    if (JSON.stringify(Object.keys(item.nutrients).sort()) !== JSON.stringify([...NUTRIENTS].sort()))
+      fail("analyze-meal.json: nutrients differ from NUTRIENTS in supabase/functions/analyze-meal/meal.ts");
+    if (!FOOD_GROUPS.includes(item.food_group)) fail(`analyze-meal.json: unknown food_group ${item.food_group}`);
   }
   const top = ["is_food", "meal_title", "confidence", "items", "notes"];
   if (JSON.stringify(Object.keys(meal).sort()) !== JSON.stringify([...top].sort())) fail("analyze-meal.json: top-level keys differ from the function's schema");

@@ -48,6 +48,17 @@ En brytande ändring blir en ny funktion med versionsnummer (`_v4` och så vidar
 - **Steg.** Steg räknas per svenskt kalenderdygn. Appen skickar dygnssummor där Garmin går före telefonen när klockan har burits.
 - **Tider och omsändning.** Alla tider skickas som ISO 8601 i UTC. Synken tål omsändning eftersom den nycklas på (patient, `source_id`), och nya dygnssummor ersätter äldre bara om de är nyare.
 
+## Måltidsbilderna (`analyze-meal`)
+
+Appen skickar ett foto, Claude uppskattar maten och patienten justerar innan måltiden sparas på telefonen.
+
+- **`meal.ts`** har instruktionen, formen på svaret och städningen av det: ingen del kan väga in mer fett än den väger, och energin räknas om när den inte går ihop med protein, kolhydrater, fett, fiber och alkohol. Näringsämnena ska vara desamma som i appens `NutrientKind`; kontraktstesterna i båda repona jämför dem.
+- **`handler.ts`** har ordningen: inloggning, bild, nyckel, dagskvot (40), modell. Svarar inte den första modellen, eller går svaret inte att läsa, tar nästa i `MODELS` vid. Tiderna ihop måste vara under 150 sekunder, för då bryter Supabase.
+- **Loggen** har modell, tid, tokens och typ av fel, aldrig bilden eller maten. Sök på `analyze-meal:` i funktionens logg när en patient säger att det inte gick.
+- **Svar till appen:** 400 bilden, 401 inloggningen, 422 avböjd, 429 kvoten, 501 nyckeln saknas, 502 fel hos AI-tjänsten, 503 överbelastad, 504 för långsamt.
+
+`npm run test:meal` testar allt utom själva AI-svaret, utan nätverk.
+
 ## AI-analysen (`analyze-health`)
 
 Appen räknar, kriterierna bedömer och AI:n förklarar.
