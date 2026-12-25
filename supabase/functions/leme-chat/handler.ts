@@ -67,7 +67,7 @@ export async function respond(request: Request, outside: Outside): Promise<Respo
     return json(500, { error: "quota_unavailable" });
   }
 
-  const question = { system: SYSTEM_PROMPT, values: valuesText(chat.values), messages: chat.messages };
+  const question = { system: SYSTEM_PROMPT, values: valuesText(chat), messages: chat.messages };
   let failed = "";
   for (const model of MODELS) {
     const started = outside.now();

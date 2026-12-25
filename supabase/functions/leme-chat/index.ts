@@ -2,8 +2,8 @@
 // handler.ts for the order and leme.ts for what Leme is told and what a request may hold.
 //
 // - Signed-in accounts only (Supabase JWT), at most 60 questions a day (clinical_private.claim_leme_message).
-// - The conversation, and the person's values when they have agreed in the app, are passed through to the Anthropic API
-//   and never stored here. The name, the e-mail and the account are not sent.
+// - The conversation, and the person's values, history and photographed meals when they have agreed in the app, are passed
+//   through to the Anthropic API and never stored here. The name, the e-mail, the account and the photos are not sent.
 // - The log holds the model, the time, the tokens and the kind of error, never what was asked, answered or shared.
 // - Secrets: ANTHROPIC_API_KEY (Edge Functions > Secrets); SUPABASE_URL is provided by the runtime.
 import Anthropic from "npm:@anthropic-ai/sdk@1.17.0";

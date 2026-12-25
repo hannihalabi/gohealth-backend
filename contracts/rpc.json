@@ -20,7 +20,7 @@
       ],
       "fixture": "fixtures/leme-chat.json",
       "request": "fixtures/leme-chat.request.json",
-      "note": "Leme, the chat in the app. The app sends values only after the person has agreed; the names and limits are VALUES in supabase/functions/leme-chat/leme.ts."
+      "note": "Leme, the chat in the app. The app sends values only after the person has agreed; the names and limits are VALUES, DAILY, MEAL and INTAKE in supabase/functions/leme-chat/leme.ts. Apps before build 54 send values without history and food."
     }
   },
   "storage_buckets": {
