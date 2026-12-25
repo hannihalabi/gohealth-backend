@@ -11,6 +11,7 @@
 import { readFile, writeFile, readdir } from "node:fs/promises";
 import { buildDatabase } from "./build-database.mjs";
 import { FOOD_GROUPS, NUTRIENTS } from "../supabase/functions/analyze-meal/meal.ts";
+import { readChat, VALUES } from "../supabase/functions/leme-chat/leme.ts";
 
 const update = process.argv.includes("--update");
 const contracts = new URL("../contracts/", import.meta.url);
@@ -152,6 +153,7 @@ try {
   await compareFixture("gohealth_sync_health_v3", await call(
     "select public.gohealth_sync_health_v3($1, $2, $3, $4) as r", [batch.p_samples, batch.p_deleted, batch.p_display, batch.p_state]));
   await compareFixture("gohealth_claim_meal_analysis", await call("select public.gohealth_claim_meal_analysis() as r"));
+  await compareFixture("gohealth_claim_leme_message", await call("select public.gohealth_claim_leme_message() as r"));
   await compareFixture("gohealth_delete_account", await call("select public.gohealth_delete_account() as r"));
 
   // ---- 3. analyze-meal: the example answer must use exactly the keys the function produces --------------
@@ -163,6 +165,11 @@ try {
   }
   const top = ["is_food", "meal_title", "confidence", "items", "notes"];
   if (JSON.stringify(Object.keys(meal).sort()) !== JSON.stringify([...top].sort())) fail("analyze-meal.json: top-level keys differ from the function's schema");
+
+  // The leme-chat example request is one the function takes, with every value it knows.
+  const leme = await readJson(new URL("leme-chat.request.json", fixtures));
+  if (JSON.stringify(readChat(leme)) !== JSON.stringify(leme) || JSON.stringify(Object.keys(leme.values)) !== JSON.stringify(Object.keys(VALUES)))
+    fail("leme-chat.request.json: differs from what supabase/functions/leme-chat/leme.ts takes");
 
   // ---- 4. Edge Functions call only listed functions, and are listed as their callers ----------------------
   const functionsDir = new URL("../supabase/functions/", import.meta.url);

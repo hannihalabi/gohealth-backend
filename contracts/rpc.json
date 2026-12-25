@@ -13,6 +13,14 @@
       ],
       "fixture": "fixtures/analyze-health.json",
       "note": "Test version: answers only for the made-up people in supabase/functions/analyze-health/examples.json."
+    },
+    "leme-chat": {
+      "callers": [
+        "ios"
+      ],
+      "fixture": "fixtures/leme-chat.json",
+      "request": "fixtures/leme-chat.request.json",
+      "note": "Leme, the chat in the app. The app sends values only after the person has agreed; the names and limits are VALUES in supabase/functions/leme-chat/leme.ts."
     }
   },
   "storage_buckets": {
@@ -895,6 +903,18 @@
       "callers": [
         "ios"
       ]
+    },
+    "gohealth_claim_leme_message": {
+      "args": [],
+      "returns": "jsonb",
+      "security": "invoker",
+      "executable_by": [
+        "authenticated"
+      ],
+      "callers": [
+        "edge:leme-chat"
+      ],
+      "note": "Called by the leme-chat Edge Function with the person's token: at most 60 questions in 24 hours."
     },
     "gohealth_claim_meal_analysis": {
       "args": [],

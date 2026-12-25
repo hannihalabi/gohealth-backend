@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/analyze-health.mjs && node tests/analyze-meal.mjs && node tests/database.mjs && node tests/contracts.mjs",
+    "test": "node tests/analyze-health.mjs && node tests/analyze-meal.mjs && node tests/leme-chat.mjs && node tests/database.mjs && node tests/contracts.mjs",
     "test:database": "node tests/database.mjs",
     "test:meal": "node tests/analyze-meal.mjs",
+    "test:leme": "node tests/leme-chat.mjs",
     "test:analysis": "node tests/analyze-health.mjs",
     "contracts": "node tests/contracts.mjs",
     "contracts:update": "node tests/analyze-health.mjs --update && node tests/contracts.mjs --update",
