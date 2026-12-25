@@ -18,6 +18,8 @@ export type Verdict = {
   /** The thirty days before, and the difference in words, when there is enough to compare with. */
   before: string | null;
   change: string | null;
+  /** The same difference in a word, measured against how much the value usually varies: "klart mindre". */
+  usual: string | null;
   advice: string;
 };
 
@@ -63,6 +65,13 @@ function difference(unit: string, value: number, before: number): string {
   return `${size} ${change > 0 ? "mer" : "mindre"}`;
 }
 
+/** How far a value is from the person's own normal. Half a standard deviation is the everyday variation, as for HRV. */
+function comparedWithUsual(value: number, normal: number, spread: number): string {
+  const distance = Math.abs(value - normal);
+  if (distance === 0 || distance < spread / 2) return "ungefär som vanligt";
+  return `${distance < spread ? "lite" : "klart"} ${value > normal ? "mer" : "mindre"}`;
+}
+
 const usable = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n) && n >= 0;
 
 export function assess(values: Values): Assessment {
@@ -96,6 +105,7 @@ export function assess(values: Values): Assessment {
       days: reading.days,
       before: normal === null ? null : format(unit, normal),
       change: normal === null ? null : difference(unit, reading.value, normal),
+      usual: normal === null || !usable(reading.spread) ? null : comparedWithUsual(reading.value, normal, reading.spread),
       advice: criterion.advice,
     });
   }
