@@ -14,7 +14,7 @@ Enda källan för GoHealths Supabase-backend: migrationer, RLS, RPC:er, Edge Fun
 | Sökväg | Vad |
 |---|---|
 | `supabase/migrations/` | `<version>_<namn>.sql` i driftens ordning. En ändring blir en ny fil med senare id (`supabase migration new <namn>`). Ändra aldrig en fil som har körts i driften. |
-| `supabase/functions/` | Edge Functions (`analyze-meal`). |
+| `supabase/functions/` | Edge Functions (`analyze-meal`, `analyze-health`). |
 | `supabase/tests/` | SQL-regressionstester. Varje fil körs i en transaktion som rullas tillbaka, med syntetiska data. |
 | `contracts/rpc.json` | Alla publika funktioner: argument, returtyp, vem som får köra dem och vem som anropar dem (ios, web, edge:…). |
 | `contracts/fixtures/` | Verkliga svar på appens anrop, skapade från syntetiska data. iOS-testerna avkodar dem med appens egna typer. |
@@ -47,6 +47,17 @@ En brytande ändring blir en ny funktion med versionsnummer (`_v4` och så vidar
 - **Sömn.** En natt hör till morgonen den slutar: sömn som slutar före kl. 12 räknas till samma dag, i Europe/Stockholm. Känd kantfall: exakt 12:00:00 räknas till samma morgon i översiktens "senaste natt" men till nästa dag i dagssummorna.
 - **Steg.** Steg räknas per svenskt kalenderdygn. Appen skickar dygnssummor där Garmin går före telefonen när klockan har burits.
 - **Tider och omsändning.** Alla tider skickas som ISO 8601 i UTC. Synken tål omsändning eftersom den nycklas på (patient, `source_id`), och nya dygnssummor ersätter äldre bara om de är nyare.
+
+## AI-analysen (`analyze-health`)
+
+Appen räknar, kriterierna bedömer och AI:n förklarar.
+
+- **`criteria.json`** är listan med gränser, källor och godkända råd. Ett kriterium ändras bara där. `status: proposal` betyder att ingen läkare har godkänt listan än.
+- **`assess.ts`** jämför värdena med kriterierna. AI:n avgör aldrig om ett mål är nått.
+- **`answer.ts`** har instruktionen till Claude och kontrollen av svaret. Ett svar stoppas om det har en siffra som inte finns i värdena, säger emot bedömningen eller använder medicinska ord. Då visas en färdig text i stället.
+- **Bara påhittade personer.** Testversionen svarar bara för exemplen i `examples.json` och nekar allt annat. Innan riktiga värden tas emot krävs godkända kriterier, samtycke i appen, avtal och konsekvensbedömning, en AI-tjänst inom EU och en egen dagskvot.
+
+`npm run test:analysis` testar allt utom själva AI-svaret, utan nätverk.
 
 ## CI
 

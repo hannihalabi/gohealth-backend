@@ -1,0 +1,47 @@
+{
+  "about": "Made-up people for testing the analysis. No values come from a real person. value and days are the last seven days; normal, normal_days and spread are the thirty days before.",
+  "examples": [
+    { "id": "i-balans", "title": "Allt i balans", "values": {
+      "sleep": { "value": 452, "days": 7, "normal": 446, "normal_days": 29, "spread": 31 },
+      "rem": { "value": 104, "days": 7, "normal": 101, "normal_days": 29, "spread": 14 },
+      "deep": { "value": 18.2, "days": 7, "normal": 17.6, "normal_days": 29, "spread": 2.4 },
+      "hrv": { "value": 58, "days": 7, "normal": 56, "normal_days": 30, "spread": 7 },
+      "low_pulse": { "value": 768, "days": 6, "normal": 751, "normal_days": 28, "spread": 80 },
+      "high_pulse": { "value": 18, "days": 7, "normal": 15, "normal_days": 30, "spread": 9 },
+      "steps": { "value": 11240, "days": 7, "normal": 10480, "normal_days": 30, "spread": 2300 },
+      "diet": { "value": 78, "days": 6, "normal": 74, "normal_days": 22, "spread": 6 } } },
+    { "id": "kort-somn", "title": "Mycket träning, för lite sömn", "values": {
+      "sleep": { "value": 358, "days": 7, "normal": 421, "normal_days": 30, "spread": 36 },
+      "rem": { "value": 71, "days": 7, "normal": 93, "normal_days": 30, "spread": 15 },
+      "deep": { "value": 17.1, "days": 7, "normal": 17.4, "normal_days": 30, "spread": 2.1 },
+      "hrv": { "value": 43, "days": 7, "normal": 54, "normal_days": 30, "spread": 8 },
+      "low_pulse": { "value": 561, "days": 6, "normal": 702, "normal_days": 29, "spread": 74 },
+      "high_pulse": { "value": 47, "days": 7, "normal": 21, "normal_days": 30, "spread": 12 },
+      "steps": { "value": 14310, "days": 7, "normal": 10920, "normal_days": 30, "spread": 2600 },
+      "diet": { "value": 72, "days": 5, "normal": 71, "normal_days": 18, "spread": 7 } } },
+    { "id": "stillasittande", "title": "God sömn, lite rörelse", "values": {
+      "sleep": { "value": 468, "days": 7, "normal": 455, "normal_days": 28, "spread": 28 },
+      "rem": { "value": 112, "days": 7, "normal": 108, "normal_days": 28, "spread": 13 },
+      "deep": { "value": 16.4, "days": 7, "normal": 16.8, "normal_days": 28, "spread": 1.9 },
+      "hrv": { "value": 39, "days": 7, "normal": 40, "normal_days": 30, "spread": 5 },
+      "low_pulse": { "value": 610, "days": 7, "normal": 624, "normal_days": 30, "spread": 66 },
+      "high_pulse": { "value": 2, "days": 7, "normal": 4, "normal_days": 30, "spread": 4 },
+      "steps": { "value": 3870, "days": 7, "normal": 4610, "normal_days": 30, "spread": 1400 },
+      "diet": { "value": 61, "days": 7, "normal": 63, "normal_days": 27, "spread": 6 } } },
+    { "id": "utan-hrv", "title": "Klocka utan HRV", "values": {
+      "sleep": { "value": 431, "days": 6, "normal": 418, "normal_days": 25, "spread": 40 },
+      "rem": { "value": 88, "days": 6, "normal": 84, "normal_days": 25, "spread": 17 },
+      "deep": { "value": 14.6, "days": 6, "normal": 15.2, "normal_days": 25, "spread": 2.8 },
+      "low_pulse": { "value": 734, "days": 6, "normal": 690, "normal_days": 27, "spread": 91 },
+      "high_pulse": { "value": 11, "days": 7, "normal": 8, "normal_days": 30, "spread": 8 },
+      "steps": { "value": 9120, "days": 7, "normal": 8330, "normal_days": 30, "spread": 2100 } } },
+    { "id": "ny-anvandare", "title": "Ny i appen", "values": {
+      "sleep": { "value": 402, "days": 3 },
+      "rem": { "value": 95, "days": 3 },
+      "hrv": { "value": 47, "days": 3, "normal": 49, "normal_days": 2, "spread": 1 },
+      "steps": { "value": 7650, "days": 4 },
+      "diet": { "value": 55, "days": 1 } } },
+    { "id": "inga-varden", "title": "Inga mätningar", "values": {
+      "steps": { "value": 5200, "days": 1 } } }
+  ]
+}

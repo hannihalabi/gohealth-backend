@@ -1,0 +1,133 @@
+// The health analysis without network, database or AI: the judgement, the check of the AI's answer, and the whole request
+// with stand-ins for sign-in, quota and Claude. Run with `npm run test:analysis`.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { assess, CRITERIA, format } from "../supabase/functions/analyze-health/assess.ts";
+import { answerSchema, fallback, fault, quantities, userPrompt } from "../supabase/functions/analyze-health/answer.ts";
+import { respond } from "../supabase/functions/analyze-health/handler.ts";
+
+const { examples } = JSON.parse(await readFile(new URL("../supabase/functions/analyze-health/examples.json", import.meta.url), "utf8"));
+const of = (id) => assess(examples.find((e) => e.id === id).values);
+const verdict = (assessment, id) => assessment.verdicts.find((v) => v.id === id);
+
+// ---- The list ----
+assert.equal(new Set(CRITERIA.map((c) => c.id)).size, CRITERIA.length, "unique criteria");
+for (const c of CRITERIA) {
+  assert.ok(c.source && c.advice && c.title && c.area, `${c.id} has a source and approved advice`);
+  assert.ok(!/\d/.test(c.advice), `${c.id}: advice holds no numbers`);
+}
+for (const id of ["blood_tests", "glucose", "resting_pulse", "breathing"])
+  assert.ok(!CRITERIA.some((c) => c.id === id), `${id} needs a clinician and is not in the lifestyle list`);
+
+// ---- The judgement ----
+assert.equal(format("minutes", 358), "5 t 58 min");
+assert.equal(format("minutes", 420), "7 t");
+assert.equal(format("steps", 14310), "14 310 steg");
+assert.deepEqual([of("i-balans").met, of("i-balans").verdicts.length], [8, 8]);
+const short = of("kort-somn");
+assert.deepEqual(short.verdicts.filter((v) => !v.met).map((v) => v.id), ["sleep", "rem", "hrv", "low_pulse"]);
+assert.deepEqual([verdict(short, "sleep").value, verdict(short, "sleep").change], ["5 t 58 min", "1 t 3 min mindre"]);
+assert.equal(verdict(short, "hrv").goal, "minst 50 ms, ditt normala är 54 ms");
+assert.deepEqual(of("utan-hrv").missing, ["HRV", "Kostbetyg"], "nothing measured is left out, not failed");
+const fresh = of("ny-anvandare");
+assert.deepEqual(fresh.verdicts.map((v) => v.id), ["sleep", "rem", "steps"], "HRV waits for a normal, one day of meals is too few");
+assert.equal(verdict(fresh, "sleep").before, null);
+// A value shown as the limit reaches it, and one shown below does not.
+const at = (value) => assess({ sleep: { value, days: 7 } }).verdicts[0];
+assert.deepEqual([at(419.6).value, at(419.6).met, at(419.4).value, at(419.4).met], ["7 t", true, "6 t 59 min", false]);
+for (const value of [NaN, -1, null, "420", Infinity]) assert.equal(assess({ sleep: { value, days: 7 } }).verdicts.length, 0, `${value} is no value`);
+assert.equal(assess({ glucose: { value: 5, days: 7 } }).verdicts.length, 0, "unknown measures are ignored");
+
+// ---- Reading numbers ----
+assert.deepEqual(quantities("5 t 58 min, 358 minuter och 5 timmar och 58 minuter"), ["358 min", "358 min", "358 min"]);
+assert.deepEqual(quantities("14 310 steg, 17 %, 17 procent, 43 ms och 72 av 100"), ["14310", "17 %", "17 %", "43 ms", "72", "100"]);
+assert.deepEqual(quantities("7 till 9 dagar, 2 procentenheter, 7 t"), ["7", "9", "2 pp", "420 min"]);
+
+// ---- The check ----
+const good = {
+  summary: "Du rör dig mycket den här veckan, men sömnen hinner inte med. 4 av 8 mål är nådda.",
+  points: [
+    { criterion: "sleep", met: false, text: "Du sover 5 t 58 min i snitt, 1 t 3 min mindre än tidigare." },
+    { criterion: "hrv", met: false, text: "HRV ligger på 43 ms och ditt normala är 54 ms." },
+    { criterion: "steps", met: true, text: "Du går 14 310 steg om dagen, 3 390 steg mer än tidigare." },
+  ],
+  connection: "Kortare nätter och lägre HRV kan hänga ihop.",
+  focus: "sleep",
+};
+assert.equal(fault(good, short), null);
+const changed = (change) => { const copy = structuredClone(good); change(copy); return fault(copy, short); };
+assert.equal(changed((a) => (a.points[0].text = "Du sover 6 t 58 min i snitt.")), "unknown_number", "an invented number");
+assert.equal(changed((a) => (a.points[1].text = "HRV ligger på 43 %.")), "unknown_number", "the right number with the wrong unit");
+assert.equal(changed((a) => (a.points[1].text = "HRV ligger på 71 ms.")), "unknown_number");
+assert.equal(changed((a) => (a.points[0].text = "Du går 14 310 steg.")), "unknown_number", "another value's number");
+assert.equal(changed((a) => (a.summary = "Du sover 20 % sämre.")), "unknown_number", "a share of its own");
+assert.equal(changed((a) => (a.points[0].met = true)), "wrong_verdict", "against the judgement");
+assert.equal(changed((a) => (a.points[1].criterion = "sleep")), "repeated_criterion");
+assert.equal(changed((a) => (a.points[1].criterion = "glucose")), "unknown_criterion");
+assert.equal(changed((a) => (a.focus = "steps")), "focus", "focus on a goal that is met");
+assert.equal(changed((a) => (a.focus = "none")), "focus");
+assert.equal(changed((a) => (a.points = [])), "points");
+assert.equal(changed((a) => (a.summary = "")), "length");
+assert.equal(changed((a) => delete a.connection), "shape");
+for (const text of ["Det kan vara en infektion på väg.", "Prova melatonin.", "Det ökar risken, risk för hjärtat.", "Tecken på sömnapné.", "Kontakta din läkare."])
+  assert.equal(changed((a) => (a.connection = text)), "medical", text);
+for (const text of ["Du sover en timme mindre.", "Du går dubbelt så mycket.", "Lägg dig en halvtimme tidigare."])
+  assert.equal(changed((a) => (a.connection = text)), "number_in_words", text);
+assert.equal(changed((a) => (a.connection = "Sömnen och återhämtningen följs åt.")), null);
+
+// The ready-made text passes the same check, for every example.
+for (const { id } of examples) {
+  const assessment = of(id);
+  if (assessment.verdicts.length) assert.equal(fault(fallback(assessment), assessment), null, `${id}: the ready-made text`);
+}
+
+// ---- What is asked ----
+const prompt = userPrompt(short);
+assert.ok(prompt.includes("5 t 58 min") && !prompt.includes("advice") && !prompt.includes("source"), "values, not advice");
+assert.deepEqual(answerSchema(short).properties.focus.enum, ["sleep", "rem", "hrv", "low_pulse"]);
+assert.deepEqual(answerSchema(of("i-balans")).properties.focus.enum, ["none"]);
+
+// ---- The whole request ----
+async function ask(body, { signedIn = true, claim = "ok", written = { text: JSON.stringify(good), input_tokens: 1, output_tokens: 2 }, key = true, method = "POST" } = {}) {
+  const seen = { claims: 0, questions: [], logs: [] };
+  const response = await respond(
+    new Request("http://localhost/analyze-health", { method, ...(method === "POST" ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {}) }), {
+      signedIn: async () => signedIn,
+      claim: async () => { seen.claims++; return claim; },
+      write: key ? async (question) => { seen.questions.push(question); return written; } : undefined,
+      log: (message) => seen.logs.push(message),
+    });
+  return { status: response.status, body: await response.json(), ...seen };
+}
+const example = { example: "kort-somn" };
+const answer = await ask(example);
+assert.deepEqual([answer.status, answer.body.source, answer.body.met, answer.body.of, answer.claims], [200, "ai", 4, 8, 1]);
+assert.equal(answer.body.advice.text, CRITERIA.find((c) => c.id === "sleep").advice, "the advice is the approved text");
+
+assert.equal((await ask(example, { method: "GET" })).status, 405);
+assert.equal((await ask(example, { signedIn: false })).status, 401);
+assert.equal((await ask("not json")).status, 400);
+assert.equal((await ask({ example: "nobody" })).status, 404);
+// The lock: real values never reach the AI in the test version.
+for (const body of [{ values: { sleep: { value: 400, days: 7 } } }, { ...example, values: {} }, {}, [], null, "text"]) {
+  const refused = await ask(body);
+  assert.deepEqual([refused.status, refused.questions.length, refused.claims], [body === "text" ? 400 : 403, 0, 0], JSON.stringify(body));
+}
+assert.equal((await ask(example, { claim: "exceeded" })).status, 429);
+assert.equal((await ask(example, { claim: "unavailable" })).status, 500);
+// Whatever happens to the AI, the person gets the ready-made text.
+const reasons = [
+  [{ key: false }, "not_configured", 0], [{ written: { failed: "declined" } }, "declined", 1],
+  [{ written: { text: "{", input_tokens: 1, output_tokens: 1 } }, "unreadable", 1],
+  [{ written: { text: "null", input_tokens: 1, output_tokens: 1 } }, "shape", 1],
+  [{ written: { text: JSON.stringify({ ...good, summary: "Du sover 9 t." }), input_tokens: 1, output_tokens: 1 } }, "unknown_number", 1],
+];
+for (const [options, reason, claims] of reasons) {
+  const ready = await ask(example, options);
+  assert.deepEqual([ready.status, ready.body.source, ready.body.reason, ready.claims], [200, "rules", reason, claims], reason);
+  assert.ok(ready.logs.length === 1 && !/9 t|5 t/.test(ready.logs[0]), "the log names the rule, never a value");
+}
+const nothing = await ask({ example: "inga-varden" });
+assert.deepEqual([nothing.body.reason, nothing.claims, nothing.questions.length], ["no_measurements", 0, 0], "no values, no AI");
+
+console.log(`Health analysis: ${CRITERIA.length} criteria, ${examples.length} made-up people, all checks passed.`);

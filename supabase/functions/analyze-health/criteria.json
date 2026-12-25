@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "status": "proposal",
+  "about": "What the health analysis judges, and the general advice that goes with it. Code reads this list and decides; the AI only explains. A criterion is changed here, never in the prompt. status is 'proposal' until a physician has approved the list; the function then needs its own release before it takes real values. Only everyday lifestyle values belong here. Blood tests, blood glucose, resting pulse and breathing are left out on purpose: they need a clinician's review first.",
+  "min_days": 3,
+  "min_normal_days": 4,
+  "criteria": [
+    { "id": "sleep", "title": "Sömn i snitt", "area": "Sömn", "unit": "minutes", "rule": { "type": "at_least", "limit": 420 },
+      "source": "Vuxna rekommenderas minst 7 timmar. Samma gräns som i appen (RecoveryMeasures).",
+      "advice": "Håll samma läggtid och uppstigning de flesta dagar, även på helgen." },
+    { "id": "rem", "title": "REMavg", "area": "Sömn", "unit": "minutes", "rule": { "type": "at_least", "limit": 90 },
+      "source": "21 % av 7 timmar. National Sleep Foundation 2017, doi 10.1016/j.sleh.2016.11.006. Samma gräns som i appen (RemSleep).",
+      "advice": "REM kommer mest mot morgonen, så ge natten tid att ta slut av sig själv." },
+    { "id": "deep", "title": "Djupsömn", "area": "Sömn", "unit": "percent", "rule": { "type": "at_least", "limit": 16 },
+      "source": "16–20 % av sömnen för vuxna. National Sleep Foundation 2017, doi 10.1016/j.sleh.2016.11.006.",
+      "advice": "Ett svalt och mörkt sovrum och en lugn kväll ger bättre förutsättningar för djupsömn." },
+    { "id": "hrv", "title": "HRV", "area": "Återhämtning", "unit": "ms", "rule": { "type": "near_normal", "half_spreads": 1 },
+      "source": "Eget normalt minus en halv standardavvikelse, som i appen (HRVGoal).",
+      "advice": "Lägg in en lugnare dag och låt kroppen komma ikapp innan nästa hårda pass." },
+    { "id": "low_pulse", "title": "LPₘ", "area": "Återhämtning", "unit": "minutes_only", "rule": { "type": "at_least", "limit": 720 },
+      "source": "GoHealths eget mål, 12 timmar per dygn med puls 40–70 (CalmPulse).",
+      "advice": "Korta pauser under dagen ger kroppen fler lugna minuter." },
+    { "id": "high_pulse", "title": "HPₘ", "area": "Aktivitet", "unit": "minutes_only", "rule": { "type": "at_least", "limit": 10 },
+      "source": "GoHealths eget mål per dag (PulseMinutes).",
+      "advice": "Några raska backar eller trappor räcker långt för att få upp pulsen." },
+    { "id": "steps", "title": "Steg", "area": "Aktivitet", "unit": "steps", "rule": { "type": "at_least", "limit": 10000 },
+      "source": "GoHealths eget dagsmål.",
+      "advice": "En promenad efter lunch eller middag är ett enkelt sätt att få in fler steg." },
+    { "id": "diet", "title": "Kostbetyg", "area": "Kost", "unit": "score", "rule": { "type": "at_least", "limit": 70 },
+      "source": "GoHealths kostbetyg mot Nordiska näringsrekommendationerna 2023. Gränsen 70 är ett exempel från Hälsobetyg.",
+      "advice": "Mer grönsaker, baljväxter och fullkorn lyfter kosten mest." }
+  ]
+}

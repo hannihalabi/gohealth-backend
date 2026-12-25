@@ -1,0 +1,143 @@
+// What the AI is asked, the form of its answer, and the check that every answer must pass before anyone sees it.
+import type { Assessment, Verdict } from "./assess.ts";
+
+export type Answer = {
+  summary: string;
+  points: { criterion: string; met: boolean; text: string }[];
+  connection: string;
+  focus: string;
+};
+
+export const SYSTEM_PROMPT = `You write the explanation in GoHealth, a Swedish health app. The person sees their averages from the last seven days, already judged against fixed goals by the app. You turn that into a few plain sentences that help them see the pattern. You do not judge, calculate or give advice: the app has decided what is met, and it shows its own approved advice under your text.
+
+You get a JSON list. For each criterion: its title, the value, the goal, whether it is met, and, when there is enough history, the average of the thirty days before and the difference between them.
+
+Write in Swedish, to "du", in the present tense, warm and matter-of-fact. Short sentences and everyday words. No exclamation marks, no praise beyond what the values show, and nothing that makes the person feel blamed or worried.
+
+Fields:
+- summary: one or two sentences with the most important thing about the week as a whole.
+- points: two to four criteria worth mentioning, the most telling first. When something is not met, include it before things that are. met repeats the app's verdict for that criterion. text is one sentence that says what the value shows, and the change from before when there is one.
+- connection: one sentence on two or more values that seem to move together this week, said as something that can go together, never as a cause ("kan hänga ihop"). Empty string when nothing stands out.
+- focus: the criterion that would matter most to improve, chosen among those not met. "none" when every criterion is met.
+
+Rules:
+- Use only the values in the list. Write each with its unit exactly as it stands there ("5 t 58 min", "14 310 steg"), and never state a number, share or difference that is not in the list. Do not write quantities in words ("en timme", "dubbelt").
+- Do not mention illness, diagnoses, symptoms, medicines, supplements, hormones or risks, and do not guess at reasons in the person's life. If you know something medical about a value, leave it out.
+- Do not mention criteria that are missing from the list, and do not give advice or instructions.`;
+
+export function userPrompt(assessment: Assessment): string {
+  const list = assessment.verdicts.map(({ id, title, area, value, goal, met, days, before, change }) =>
+    ({ criterion: id, title, area, value, goal, met, days, ...(before ? { before, change } : {}) }));
+  return `${assessment.met} av ${assessment.verdicts.length} mål är nådda.\n${JSON.stringify(list, null, 1)}`;
+}
+
+/** Only the criteria that were judged can be named. */
+export function answerSchema(assessment: Assessment) {
+  const ids = assessment.verdicts.map((v) => v.id);
+  const unmet = assessment.verdicts.filter((v) => !v.met).map((v) => v.id);
+  return {
+    type: "object",
+    properties: {
+      summary: { type: "string" },
+      points: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: { criterion: { type: "string", enum: ids }, met: { type: "boolean" }, text: { type: "string" } },
+          required: ["criterion", "met", "text"],
+          additionalProperties: false,
+        },
+      },
+      connection: { type: "string" },
+      focus: { type: "string", enum: unmet.length ? unmet : ["none"] },
+    },
+    required: ["summary", "points", "connection", "focus"],
+    additionalProperties: false,
+  };
+}
+
+// ---- The check ------------------------------------------------------------------------------------------------------
+
+/** Every quantity in a text with its unit, e.g. "358 min", "17 %", "14310": "5 t 58 min" and "358 minuter" are the same. */
+export function quantities(text: string): string[] {
+  const plain = text.replace(/[\u00a0\u2009\u202f]/g, " ");
+  const pattern = /(\d{1,3}(?: \d{3})+(?!\d)|\d+(?:[.,]\d+)?)(?:\s?(timmar|timme|tim|t|h|minuter|minut|min|ms|millisekunder|%|procentenheter|procentenhet|procent)(?!\p{L}))?/gu;
+  const found: string[] = [];
+  let hours: number | null = null, end = -1;
+  const flush = () => { if (hours !== null) found.push(`${hours * 60} min`); hours = null; };
+  for (const match of plain.matchAll(pattern)) {
+    const number = Number(match[1].replace(/ /g, "").replace(",", ".")), unit = match[2] ?? "";
+    // Minutes right after hours belong to them.
+    const joined = hours !== null && /^min/.test(unit) && /^\s*(?:och\s*)?$/.test(plain.slice(end, match.index));
+    if (joined) { found.push(`${hours! * 60 + number} min`); hours = null; }
+    else {
+      flush();
+      if (/^(t|h)/.test(unit)) hours = number;
+      else if (/^min/.test(unit)) found.push(`${number} min`);
+      else if (/^(ms|milli)/.test(unit)) found.push(`${number} ms`);
+      else if (/^procentenhet/.test(unit)) found.push(`${number} pp`);
+      else if (/^(%|procent)/.test(unit)) found.push(`${number} %`);
+      else found.push(String(number));
+    }
+    end = match.index! + match[0].length;
+  }
+  flush();
+  return found;
+}
+
+const MEDICAL = /(?<!\p{L})(diagnos|sjuk|infektion|medicin|läkemedel|symtom|symptom|behandl|sömnapné|apné|depress|ångest|utmattning|utbränd|stroke|infarkt|hjärtflimmer|arytmi|cancer|diabet|blodtryck|blodsocker|hormon|kortisol|insulin|kosttillskott|tillskott|melatonin|dos(?!\p{L})|dosera|vårdcentral|läkare|risk för|farlig)/iu;
+const IN_WORDS = /(?<!\p{L})(?:(?:en|ett|två|tre|fyra|fem|sex|sju|åtta|nio|tio|elva|tolv|halv|halva)\s+(?:halv\s*)?(?:timm|minut|steg|procent|poäng|millisek)|halvtimm|dubbelt|dubbla|fördubbl|halvera|hälften|tredjedel|fjärdedel)/iu;
+
+function known(verdicts: Verdict[], assessment: Assessment): Set<string> {
+  const set = new Set([String(assessment.met), String(assessment.verdicts.length), String(assessment.verdicts.length - assessment.met)]);
+  for (const v of verdicts)
+    for (const text of [v.value, v.goal, v.before ?? "", v.change ?? "", String(v.days)])
+      for (const quantity of quantities(text)) set.add(quantity);
+  // The periods themselves.
+  return set.add("7").add("30");
+}
+
+/** The first rule the answer breaks, or null when it may be shown. Names the rule only, never a value, so it can be logged. */
+export function fault(answer: Answer, assessment: Assessment): string | null {
+  const byId = new Map(assessment.verdicts.map((v) => [v.id, v]));
+  const strings = [answer?.summary, answer?.connection, answer?.focus];
+  if (!strings.every((s) => typeof s === "string") || !Array.isArray(answer.points)) return "shape";
+  if (!answer.summary.trim() || answer.summary.length > 400 || answer.connection.length > 300) return "length";
+  if (answer.points.length < 1 || answer.points.length > 4) return "points";
+  if (new Set(answer.points.map((p) => p.criterion)).size !== answer.points.length) return "repeated_criterion";
+  for (const point of answer.points) {
+    const verdict = byId.get(point.criterion);
+    if (!verdict) return "unknown_criterion";
+    if (point.met !== verdict.met) return "wrong_verdict";
+    if (typeof point.text !== "string" || !point.text.trim() || point.text.length > 300) return "length";
+    // A sentence about one value may only use that value's numbers.
+    const own = known([verdict], assessment);
+    if (quantities(point.text).some((q) => !own.has(q))) return "unknown_number";
+  }
+  const all = known(assessment.verdicts, assessment);
+  if ([answer.summary, answer.connection].some((text) => quantities(text).some((q) => !all.has(q)))) return "unknown_number";
+  const unmet = assessment.verdicts.filter((v) => !v.met);
+  if (unmet.length ? !unmet.some((v) => v.id === answer.focus) : answer.focus !== "none") return "focus";
+  const text = [answer.summary, answer.connection, ...answer.points.map((p) => p.text)].join("\n");
+  if (MEDICAL.test(text)) return "medical";
+  if (IN_WORDS.test(text)) return "number_in_words";
+  return null;
+}
+
+/** The same form without the AI, for when it is off, fails or breaks a rule. */
+export function fallback(assessment: Assessment): Answer {
+  const { verdicts, met } = assessment;
+  if (!verdicts.length) {
+    return { summary: "Det finns för få mätningar för en analys. Använd klockan några dagar till, så kommer den här.", points: [], connection: "", focus: "none" };
+  }
+  const unmet = verdicts.filter((v) => !v.met);
+  return {
+    summary: `Du når ${met} av ${verdicts.length} mål den senaste veckan.`,
+    points: [...unmet, ...verdicts.filter((v) => v.met)].slice(0, 4).map((v) => ({
+      criterion: v.id, met: v.met,
+      text: `${v.title}: ${v.value}. Målet är ${v.goal}.`,
+    })),
+    connection: "",
+    focus: unmet[0]?.id ?? "none",
+  };
+}
