@@ -1,7 +1,7 @@
 // The health analysis without network, database or AI: the judgement, the check of the AI's answer, and the whole request
 // with stand-ins for sign-in, quota and Claude. Run with `npm run test:analysis`.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { assess, CRITERIA, format } from "../supabase/functions/analyze-health/assess.ts";
 import { answerSchema, fallback, fault, quantities, userPrompt } from "../supabase/functions/analyze-health/answer.ts";
 import { respond } from "../supabase/functions/analyze-health/handler.ts";
@@ -103,6 +103,11 @@ const example = { example: "kort-somn" };
 const answer = await ask(example);
 assert.deepEqual([answer.status, answer.body.source, answer.body.met, answer.body.of, answer.claims], [200, "ai", 4, 8, 1]);
 assert.equal(answer.body.advice.text, CRITERIA.find((c) => c.id === "sleep").advice, "the advice is the approved text");
+
+// The stored answer, which the iOS tests decode with the app's own type. `--update` rewrites it.
+const fixture = new URL("../contracts/fixtures/analyze-health.json", import.meta.url);
+if (process.argv.includes("--update")) await writeFile(fixture, JSON.stringify(answer.body, null, 2) + "\n");
+assert.deepEqual(answer.body, JSON.parse(await readFile(fixture, "utf8")), "contracts/fixtures/analyze-health.json (npm run contracts:update)");
 
 assert.equal((await ask(example, { method: "GET" })).status, 405);
 assert.equal((await ask(example, { signedIn: false })).status, 401);

@@ -1,0 +1,126 @@
+{
+  "example": "kort-somn",
+  "criteria_version": 1,
+  "source": "ai",
+  "met": 4,
+  "of": 8,
+  "criteria": [
+    {
+      "id": "sleep",
+      "title": "Sömn i snitt",
+      "area": "Sömn",
+      "value": "5 t 58 min",
+      "goal": "minst 7 t",
+      "met": false,
+      "days": 7,
+      "before": "7 t 1 min",
+      "change": "1 t 3 min mindre"
+    },
+    {
+      "id": "rem",
+      "title": "REMavg",
+      "area": "Sömn",
+      "value": "1 t 11 min",
+      "goal": "minst 1 t 30 min",
+      "met": false,
+      "days": 7,
+      "before": "1 t 33 min",
+      "change": "22 min mindre"
+    },
+    {
+      "id": "deep",
+      "title": "Djupsömn",
+      "area": "Sömn",
+      "value": "17 %",
+      "goal": "minst 16 %",
+      "met": true,
+      "days": 7,
+      "before": "17 %",
+      "change": "oförändrat"
+    },
+    {
+      "id": "hrv",
+      "title": "HRV",
+      "area": "Återhämtning",
+      "value": "43 ms",
+      "goal": "minst 50 ms, ditt normala är 54 ms",
+      "met": false,
+      "days": 7,
+      "before": "54 ms",
+      "change": "11 ms mindre"
+    },
+    {
+      "id": "low_pulse",
+      "title": "LPₘ",
+      "area": "Återhämtning",
+      "value": "561 min",
+      "goal": "minst 720 min",
+      "met": false,
+      "days": 6,
+      "before": "702 min",
+      "change": "141 min mindre"
+    },
+    {
+      "id": "high_pulse",
+      "title": "HPₘ",
+      "area": "Aktivitet",
+      "value": "47 min",
+      "goal": "minst 10 min",
+      "met": true,
+      "days": 7,
+      "before": "21 min",
+      "change": "26 min mer"
+    },
+    {
+      "id": "steps",
+      "title": "Steg",
+      "area": "Aktivitet",
+      "value": "14 310 steg",
+      "goal": "minst 10 000 steg",
+      "met": true,
+      "days": 7,
+      "before": "10 920 steg",
+      "change": "3 390 steg mer"
+    },
+    {
+      "id": "diet",
+      "title": "Kostbetyg",
+      "area": "Kost",
+      "value": "72 av 100",
+      "goal": "minst 70 av 100",
+      "met": true,
+      "days": 5,
+      "before": "71 av 100",
+      "change": "1 poäng mer"
+    }
+  ],
+  "missing": [],
+  "summary": "Du rör dig mycket den här veckan, men sömnen hinner inte med. 4 av 8 mål är nådda.",
+  "points": [
+    {
+      "criterion": "sleep",
+      "met": false,
+      "text": "Du sover 5 t 58 min i snitt, 1 t 3 min mindre än tidigare."
+    },
+    {
+      "criterion": "hrv",
+      "met": false,
+      "text": "HRV ligger på 43 ms och ditt normala är 54 ms."
+    },
+    {
+      "criterion": "steps",
+      "met": true,
+      "text": "Du går 14 310 steg om dagen, 3 390 steg mer än tidigare."
+    }
+  ],
+  "connection": "Kortare nätter och lägre HRV kan hänga ihop.",
+  "advice": {
+    "criterion": "sleep",
+    "title": "Sömn i snitt",
+    "text": "Håll samma läggtid och uppstigning de flesta dagar, även på helgen."
+  },
+  "usage": {
+    "input_tokens": 1,
+    "output_tokens": 2
+  }
+}

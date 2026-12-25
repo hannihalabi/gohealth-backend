@@ -8,8 +8,11 @@
       "fixture": "fixtures/analyze-meal.json"
     },
     "analyze-health": {
-      "callers": [],
-      "note": "Test version: answers only for the made-up people in supabase/functions/analyze-health/examples.json. No client calls it yet."
+      "callers": [
+        "ios"
+      ],
+      "fixture": "fixtures/analyze-health.json",
+      "note": "Test version: answers only for the made-up people in supabase/functions/analyze-health/examples.json."
     }
   },
   "storage_buckets": {
