@@ -1,6 +1,6 @@
 {
   "example": "kort-somn",
-  "criteria_version": 1,
+  "criteria_version": 2,
   "source": "ai",
   "met": 4,
   "of": 8,
@@ -12,6 +12,7 @@
       "value": "5 t 58 min",
       "goal": "minst 7 t",
       "met": false,
+      "level": "poor",
       "days": 7,
       "before": "7 t 1 min",
       "change": "1 t 3 min mindre"
@@ -23,6 +24,7 @@
       "value": "1 t 11 min",
       "goal": "minst 1 t 30 min",
       "met": false,
+      "level": "borderline",
       "days": 7,
       "before": "1 t 33 min",
       "change": "22 min mindre"
@@ -34,6 +36,7 @@
       "value": "17 %",
       "goal": "minst 16 %",
       "met": true,
+      "level": "good",
       "days": 7,
       "before": "17 %",
       "change": "oförändrat"
@@ -45,6 +48,7 @@
       "value": "43 ms",
       "goal": "minst 50 ms, ditt normala är 54 ms",
       "met": false,
+      "level": null,
       "days": 7,
       "before": "54 ms",
       "change": "11 ms mindre"
@@ -53,12 +57,13 @@
       "id": "low_pulse",
       "title": "LPₘ",
       "area": "Återhämtning",
-      "value": "561 min",
-      "goal": "minst 720 min",
+      "value": "9 t 21 min",
+      "goal": "minst 12 t",
       "met": false,
+      "level": null,
       "days": 6,
-      "before": "702 min",
-      "change": "141 min mindre"
+      "before": "11 t 42 min",
+      "change": "2 t 21 min mindre"
     },
     {
       "id": "high_pulse",
@@ -67,6 +72,7 @@
       "value": "47 min",
       "goal": "minst 10 min",
       "met": true,
+      "level": "good",
       "days": 7,
       "before": "21 min",
       "change": "26 min mer"
@@ -78,6 +84,7 @@
       "value": "14 310 steg",
       "goal": "minst 10 000 steg",
       "met": true,
+      "level": "good",
       "days": 7,
       "before": "10 920 steg",
       "change": "3 390 steg mer"
@@ -89,6 +96,7 @@
       "value": "72 av 100",
       "goal": "minst 70 av 100",
       "met": true,
+      "level": "good",
       "days": 5,
       "before": "71 av 100",
       "change": "1 poäng mer"
@@ -105,7 +113,7 @@
     {
       "criterion": "rem",
       "met": false,
-      "text": "REM-sömnen är 1 t 11 min, också klart kortare än du brukar."
+      "text": "REM-sömnen har också minskat, till 1 t 11 min."
     },
     {
       "criterion": "hrv",
@@ -115,7 +123,7 @@
     {
       "criterion": "low_pulse",
       "met": false,
-      "text": "Du har 561 min med låg puls, klart färre än du brukar."
+      "text": "Tiden med låg puls är 9 t 21 min."
     },
     {
       "criterion": "steps",

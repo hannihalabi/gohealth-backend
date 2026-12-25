@@ -28,8 +28,8 @@ function result(example: string, assessment: Assessment, answer: Answer, by: { s
   return json(200, {
     example, criteria_version: assessment.version, ...by,
     met: assessment.met, of: assessment.verdicts.length,
-    criteria: assessment.verdicts.map(({ id, title, area, value, goal, met, days, before, change }) =>
-      ({ id, title, area, value, goal, met, days, before, change })),
+    criteria: assessment.verdicts.map(({ id, title, area, value, goal, met, level, days, before, change }) =>
+      ({ id, title, area, value, goal, met, level, days, before, change })),
     missing: assessment.missing,
     summary: answer.summary, points: answer.points, connection: answer.connection,
     // The advice is the approved text from the list, never the AI's own words.
