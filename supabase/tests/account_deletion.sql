@@ -36,6 +36,7 @@ insert into public.care_messages(patient_id, provider_id, provider_name, booking
 insert into clinical_private.patient_signups(account_id, display_name, identity_label)
 values ('ad000000-0000-4000-8000-000000000003', 'Signed up', 'SIGNUP-1');
 insert into clinical_private.meal_analyses(actor_id) values ('ad000000-0000-4000-8000-000000000002');
+insert into clinical_private.leme_messages(actor_id) values ('ad000000-0000-4000-8000-000000000002');
 
 set local role anon;
 select pg_temp.ad_denied('select public.gohealth_delete_account()', '42501', 'anonymous callers cannot delete accounts');
@@ -60,6 +61,8 @@ select pg_temp.ad_assert((select patient_id is null and patient_record_id = 'ad3
   where provider_name = 'Clinic' and patient_record_id is not null), 'legacy care messages move to the record');
 select pg_temp.ad_assert(not exists (select 1 from clinical_private.meal_analyses where actor_id = 'ad000000-0000-4000-8000-000000000002'),
   'the meal analysis quota is removed');
+select pg_temp.ad_assert(not exists (select 1 from clinical_private.leme_messages where actor_id = 'ad000000-0000-4000-8000-000000000002'),
+  'the Leme quota is removed');
 select pg_temp.ad_assert(exists (select 1 from clinical_private.audit where action = 'patient_account_deleted'
   and patient_id = 'ad300000-0000-4000-8000-000000000001'), 'the deletion is audited on the record');
 

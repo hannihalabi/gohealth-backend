@@ -1,0 +1,14 @@
+{
+  "messages": [
+    { "role": "user", "text": "Hur sover jag?" },
+    { "role": "assistant", "text": "Du sover i snitt 7 t 12 min per natt." },
+    { "role": "user", "text": "Hur får jag mer REM?" }
+  ],
+  "values": {
+    "age": 41, "steps_today": 6210, "steps_week": 8412, "training_minutes_week": 95, "hpm_today": 4, "hpm_week": 7,
+    "lpm_week": 655, "sleep_minutes_last": 418, "sleep_minutes_week": 432, "rem_minutes_week": 96, "deep_minutes_week": 61,
+    "hrv_week": 58, "hrv_normal": 55, "night_pulse_week": 52, "night_pulse_normal": 53, "day_pulse_week": 63,
+    "day_pulse_normal": 64, "vo2max": 42, "energy_kcal_week": 2150, "protein_g_week": 92, "fiber_g_week": 24,
+    "caffeine_mg_week": 210, "alcohol_g_week": 6
+  }
+}
