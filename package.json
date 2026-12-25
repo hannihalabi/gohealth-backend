@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/database.mjs && node tests/contracts.mjs",
+    "test": "node tests/analyze-health.mjs && node tests/database.mjs && node tests/contracts.mjs",
     "test:database": "node tests/database.mjs",
+    "test:analysis": "node tests/analyze-health.mjs",
     "contracts": "node tests/contracts.mjs",
-    "contracts:update": "node tests/contracts.mjs --update",
+    "contracts:update": "node tests/analyze-health.mjs --update && node tests/contracts.mjs --update",
     "check:ios": "node scripts/check-client-calls.mjs ios ${GOHEALTH_IOS_DIR:-../gohealth-ios}",
     "check:web": "node scripts/check-client-calls.mjs web ${GOHEALTH_WEB_DIR:-../gohealth-web}",
     "fingerprint": "node scripts/fingerprint.mjs"

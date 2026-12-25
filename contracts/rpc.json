@@ -6,6 +6,13 @@
         "ios"
       ],
       "fixture": "fixtures/analyze-meal.json"
+    },
+    "analyze-health": {
+      "callers": [
+        "ios"
+      ],
+      "fixture": "fixtures/analyze-health.json",
+      "note": "Test version: answers only for the made-up people in supabase/functions/analyze-health/examples.json."
     }
   },
   "storage_buckets": {
@@ -897,9 +904,10 @@
         "authenticated"
       ],
       "callers": [
-        "edge:analyze-meal"
+        "edge:analyze-meal",
+        "edge:analyze-health"
       ],
-      "note": "Called by the analyze-meal Edge Function with the patient's token."
+      "note": "Called by the analyze-meal and analyze-health Edge Functions with the patient's token. The test version of analyze-health shares the quota of analyze-meal."
     },
     "gohealth_complete_onboarding": {
       "args": [
