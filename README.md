@@ -4,11 +4,10 @@ Enda källan för GoHealths Supabase-backend: migrationer, RLS, RPC:er, Edge Fun
 
 ## Läge 2026-12-08
 
-- **Migrationerna = driften.** Alla 52 filer i `supabase/migrations/` har samma versions-id och namn som historiken i driften (projekt `eobycmemrstuivpchqcu`). `20261122112835_patient_account_deletion.sql` (kontoradering i appen) fanns tidigare bara i driften och är nu inlagd med exakt samma text.
+- **Migrationerna = driften.** Alla 53 filer i `supabase/migrations/` har samma versions-id och namn som historiken i driften (projekt `eobycmemrstuivpchqcu`). `20261122112835_patient_account_deletion.sql` (kontoradering i appen) fanns tidigare bara i driften och är nu inlagd med exakt samma text.
 - **Schemat = driften.** Ett fingeravtryck av databasen byggd från migrationerna är identiskt med driftens för funktioner, kolumner, policyer, rättigheter, index, triggers och lagringsytor (`scripts/fingerprint.sql`, kontrollerat 2026-12-08, bara läsning).
 - **Känd avvikelse, avsiktlig:** `clinical_private.portal_settings.mfa_required` är `false` i driften. Det är lösenordsbetan för testdriften, ägarens beslut 2026-12-08. Migrationerna skapar `true`. **Sätt `true` innan riktiga patientuppgifter hanteras.**
-- **Väntar på driftsättning:** `20261225090000_leme_quota.sql` och funktionen `leme-chat`. Stryk den här raden när de är i drift.
-- Driftändringar (`db push`, deploy av funktioner, inställningar) görs bara efter ägarens uttryckliga godkännande. Eftersom versionerna stämmer ska `supabase migration list` visa alla 52 som körda och `db push --dry-run` inget nytt.
+- Driftändringar (`db push`, deploy av funktioner, inställningar) görs bara efter ägarens uttryckliga godkännande. Eftersom versionerna stämmer ska `supabase migration list` visa alla 53 som körda och `db push --dry-run` inget nytt.
 
 ## Innehåll
 
@@ -78,7 +77,7 @@ Leme är coachen i appens flik med samma namn. Frågan går till Claude med samt
 
 - **`leme.ts`** har instruktionen till Claude, listan över värden som får följa med (`VALUES`) och städningen av svaret. Värdena är heltal under fasta namn, samma som `LemeMeasure` i appen. Okända namn och omöjliga värden tas bort. Namn, e-post, provsvar och meddelanden från vården finns inte i listan och ska inte läggas till.
 - **Livsstil, inte vård.** Instruktionen förbjuder diagnoser, tolkning av symtom och provsvar och råd om läkemedel, och hänvisar till 1177 och 112.
-- **`handler.ts`** har ordningen: inloggning, samtal, nyckel, dagskvot (60, skild från måltidsbilderna), modell. Svarar inte den första modellen tar nästa i `MODELS` vid.
+- **`handler.ts`** har ordningen: inloggning, samtal, nyckel, dagskvot (60, skild från måltidsbilderna), modell. Svarar inte den första modellen tar nästa i `MODELS` vid. Version 1 är i drift sedan 2026-12-25.
 - **Inget sparas här.** Databasen har bara tidpunkten för varje fråga i ett dygn. Loggen har modell, tid, tokens och typ av fel, aldrig vad som frågades eller svarades. Anthropic behåller enligt sin standardpolicy anrop i upp till 30 dagar.
 - **Innan andra än ägaren och testkontona delar sina värden** krävs avtal och konsekvensbedömning, och ett beslut om en AI-tjänst inom EU, på samma sätt som för `analyze-health`.
 - **Svar till appen:** 400 samtalet, 401 inloggningen, 422 avböjd, 429 kvoten, 501 nyckeln saknas, 502 fel hos AI-tjänsten, 503 överbelastad, 504 för långsamt.
