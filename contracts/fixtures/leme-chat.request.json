@@ -10,5 +10,37 @@
     "hrv_week": 58, "hrv_normal": 55, "night_pulse_week": 52, "night_pulse_normal": 53, "day_pulse_week": 63,
     "day_pulse_normal": 64, "vo2max": 42, "energy_kcal_week": 2150, "protein_g_week": 92, "fiber_g_week": 24,
     "caffeine_mg_week": 210, "alcohol_g_week": 6
+  },
+  "history": {
+    "today": "2026-12-25",
+    "days": [
+      { "date": "2026-12-23", "values": { "steps": 9120, "training_minutes": 45, "hpm": 12, "lpm": 640, "sleep_minutes": 402, "rem_minutes": 88, "deep_minutes": 57, "hrv": 54, "night_pulse": 55, "day_pulse": 65, "meals": 2, "energy_kcal": 1980, "protein_g": 88, "fiber_g": 21, "produce_g": 310, "caffeine_mg": 240, "alcohol_g": 12 } },
+      { "date": "2026-12-24", "values": { "steps": 7204, "lpm": 702, "sleep_minutes": 455, "rem_minutes": 104, "deep_minutes": 66, "hrv": 61, "night_pulse": 51, "day_pulse": 62 } },
+      { "date": "2026-12-25", "values": { "steps": 6210, "hpm": 4, "sleep_minutes": 418, "night_pulse": 52, "meals": 1, "energy_kcal": 640, "protein_g": 42, "fiber_g": 9, "produce_g": 220, "caffeine_mg": 90, "alcohol_g": 0 } }
+    ],
+    "months": [
+      { "month": "2026-11", "days": 30, "values": { "steps": 7810, "training_minutes": 380, "hpm": 5, "lpm": 610, "sleep_minutes": 415, "rem_minutes": 90, "deep_minutes": 58, "hrv": 53, "night_pulse": 55, "day_pulse": 65 } },
+      { "month": "2026-12", "days": 25, "values": { "steps": 8605, "training_minutes": 455, "hpm": 7, "lpm": 655, "sleep_minutes": 431, "rem_minutes": 97, "deep_minutes": 61, "hrv": 57, "night_pulse": 52, "day_pulse": 63, "meals": 3, "energy_kcal": 1310, "protein_g": 65, "fiber_g": 15, "produce_g": 265, "caffeine_mg": 165, "alcohol_g": 6 } }
+    ]
+  },
+  "food": {
+    "photo_days": 2, "score": 71,
+    "intake": {
+      "energy_kcal": 49, "protein_g": 105, "carbohydrate_g": 46, "fat_g": 52, "saturated_fat_g": 64, "fiber_g": 43, "free_sugar_g": 31,
+      "salt_g": 88, "omega3_g": 120, "vitamin_a_ug": 61, "vitamin_d_ug": 95, "vitamin_e_mg": 58, "vitamin_k_ug": 130, "vitamin_c_mg": 72,
+      "thiamin_mg": 55, "riboflavin_mg": 60, "niacin_mg": 98, "vitamin_b6_mg": 84, "folate_ug": 47, "vitamin_b12_ug": 160, "calcium_mg": 38,
+      "iron_mg": 66, "magnesium_mg": 51, "zinc_mg": 57, "potassium_mg": 62, "phosphorus_mg": 140, "selenium_ug": 70, "iodine_ug": 35,
+      "alcohol_g": 60, "caffeine_mg": 41, "produce_g": 53
+    },
+    "meals": [
+      { "time": "2026-12-23T12:10", "title": "Kycklingsallad med bröd", "values": { "energy_kcal": 610, "protein_g": 41, "carbohydrate_g": 52, "fat_g": 24, "saturated_fat_g": 5, "fiber_g": 9, "free_sugar_g": 3, "produce_g": 210, "caffeine_mg": 90 } },
+      { "time": "2026-12-23T20:45", "title": "Pasta med köttfärssås", "values": { "energy_kcal": 1370, "protein_g": 47, "carbohydrate_g": 150, "fat_g": 48, "saturated_fat_g": 17, "fiber_g": 12, "free_sugar_g": 14, "produce_g": 100, "alcohol_g": 12 } },
+      { "time": "2026-12-25T12:30", "title": "Lax med potatis och broccoli", "values": { "energy_kcal": 640, "protein_g": 42, "carbohydrate_g": 48, "fat_g": 29, "saturated_fat_g": 6, "fiber_g": 9, "free_sugar_g": 1, "produce_g": 220, "caffeine_mg": 90 } }
+    ],
+    "nights": 18, "nights_needed": 14,
+    "patterns": [
+      { "factor": "late_meal", "outcome": "night_pulse", "with": 57, "without": 52, "nights_with": 7, "nights_without": 11, "strength": "possible" },
+      { "factor": "late_meal", "outcome": "sleep_minutes", "with": 409, "without": 431, "nights_with": 7, "nights_without": 11, "strength": "none" }
+    ]
   }
 }

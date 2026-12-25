@@ -73,11 +73,11 @@ Appen räknar, kriterierna bedömer och AI:n förklarar.
 
 ## Leme (`leme-chat`)
 
-Leme är coachen i appens flik med samma namn. Frågan går till Claude med samtalet hittills, och med personens egna värden om hen har godkänt det i appen.
+Leme är coachen i appens flik med samma namn. Frågan går till Claude med samtalet hittills, och med personens egna värden, historik och fotade måltider om hen har godkänt det i appen.
 
-- **`leme.ts`** har instruktionen till Claude, listan över värden som får följa med (`VALUES`) och städningen av svaret. Värdena är heltal under fasta namn, samma som `LemeMeasure` i appen. Okända namn och omöjliga värden tas bort. Namn, e-post, provsvar och meddelanden från vården finns inte i listan och ska inte läggas till.
+- **`leme.ts`** har instruktionen till Claude, listorna över vad som får följa med och städningen av svaret. `VALUES` är värdena just nu, `DAILY` det som finns per dag (62 dagar) och som snitt per månad (13 månader), `MEAL` och `INTAKE` de fotade måltiderna och jämförelsen med rekommendationen. Allt är heltal under fasta namn, samma som i appens `Leme.swift`. Bilderna skickas aldrig. Appar före build 54 skickar bara värdena. Okända namn och omöjliga värden tas bort. Namn, e-post, provsvar och meddelanden från vården finns inte i listan och ska inte läggas till.
 - **Livsstil, inte vård.** Instruktionen förbjuder diagnoser, tolkning av symtom och provsvar och råd om läkemedel, och hänvisar till 1177 och 112.
-- **`handler.ts`** har ordningen: inloggning, samtal, nyckel, dagskvot (60, skild från måltidsbilderna), modell. Svarar inte den första modellen tar nästa i `MODELS` vid. Version 1 är i drift sedan 2026-12-25.
+- **`handler.ts`** har ordningen: inloggning, samtal, nyckel, dagskvot (60, skild från måltidsbilderna), modell. Svarar inte den första modellen tar nästa i `MODELS` vid. Version 2 (dagar, månader och måltider) är i drift sedan 2026-12-25.
 - **Inget sparas här.** Databasen har bara tidpunkten för varje fråga i ett dygn. Loggen har modell, tid, tokens och typ av fel, aldrig vad som frågades eller svarades. Anthropic behåller enligt sin standardpolicy anrop i upp till 30 dagar.
 - **Innan andra än ägaren och testkontona delar sina värden** krävs avtal och konsekvensbedömning, och ett beslut om en AI-tjänst inom EU, på samma sätt som för `analyze-health`.
 - **Svar till appen:** 400 samtalet, 401 inloggningen, 422 avböjd, 429 kvoten, 501 nyckeln saknas, 502 fel hos AI-tjänsten, 503 överbelastad, 504 för långsamt.
