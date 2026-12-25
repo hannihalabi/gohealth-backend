@@ -3,7 +3,7 @@
 import examples from "./examples.json" with { type: "json" };
 import { assess } from "./assess.ts";
 import type { Assessment, Values } from "./assess.ts";
-import { answerSchema, fallback, fault, SYSTEM_PROMPT, userPrompt } from "./answer.ts";
+import { answerSchema, compose, fallback, fault, SYSTEM_PROMPT, userPrompt } from "./answer.ts";
 import type { Answer } from "./answer.ts";
 
 export type Question = { system: string; prompt: string; schema: Record<string, unknown> };
@@ -75,7 +75,7 @@ export async function respond(request: Request, outside: Outside): Promise<Respo
   const usage = { input_tokens: written.input_tokens, output_tokens: written.output_tokens };
   let answer: Answer;
   try {
-    answer = JSON.parse(written.text);
+    answer = compose(JSON.parse(written.text), assessment);
   } catch {
     outside.log("analyze-health: answer rejected: unreadable");
     return result(example.id, assessment, fallback(assessment), { source: "rules", reason: "unreadable" }, usage);

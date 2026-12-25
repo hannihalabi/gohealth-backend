@@ -1,7 +1,7 @@
 {
   "version": 1,
   "status": "proposal",
-  "about": "What the health analysis judges, and the general advice that goes with it. Code reads this list and decides; the AI only explains. A criterion is changed here, never in the prompt. status is 'proposal' until a physician has approved the list; the function then needs its own release before it takes real values. Only everyday lifestyle values belong here. Blood tests, blood glucose, resting pulse and breathing are left out on purpose: they need a clinician's review first.",
+  "about": "What the health analysis judges, and the general advice that goes with it. Code reads this list and decides; the AI only explains. A criterion is changed here, never in the prompt. The order is the order of importance: when more than four goals are not met, the text takes up the first four. status is 'proposal' until a physician has approved the list; the function then needs its own release before it takes real values. Only everyday lifestyle values belong here. Blood tests, blood glucose, resting pulse and breathing are left out on purpose: they need a clinician's review first.",
   "min_days": 3,
   "min_normal_days": 4,
   "criteria": [

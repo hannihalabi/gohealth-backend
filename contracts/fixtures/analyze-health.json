@@ -100,17 +100,27 @@
     {
       "criterion": "sleep",
       "met": false,
-      "text": "Du sover 5 t 58 min i snitt, 1 t 3 min mindre än tidigare."
+      "text": "Du sover 5 t 58 min per natt, klart kortare än du brukar."
+    },
+    {
+      "criterion": "rem",
+      "met": false,
+      "text": "REM-sömnen är 1 t 11 min, också klart kortare än du brukar."
     },
     {
       "criterion": "hrv",
       "met": false,
-      "text": "HRV ligger på 43 ms och ditt normala är 54 ms."
+      "text": "HRV ligger på 43 ms, klart lägre än du brukar."
+    },
+    {
+      "criterion": "low_pulse",
+      "met": false,
+      "text": "Du har 561 min med låg puls, klart färre än du brukar."
     },
     {
       "criterion": "steps",
       "met": true,
-      "text": "Du går 14 310 steg om dagen, 3 390 steg mer än tidigare."
+      "text": "Du går 14 310 steg om dagen, klart fler än du brukar."
     }
   ],
   "connection": "Kortare nätter och lägre HRV kan hänga ihop.",

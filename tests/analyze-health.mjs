@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { assess, CRITERIA, format } from "../supabase/functions/analyze-health/assess.ts";
-import { answerSchema, fallback, fault, quantities, userPrompt } from "../supabase/functions/analyze-health/answer.ts";
+import { answerSchema, compose, fallback, fault, quantities, SYSTEM_PROMPT, userPrompt } from "../supabase/functions/analyze-health/answer.ts";
 import { respond } from "../supabase/functions/analyze-health/handler.ts";
 
 const { examples } = JSON.parse(await readFile(new URL("../supabase/functions/analyze-health/examples.json", import.meta.url), "utf8"));
@@ -32,6 +32,12 @@ assert.deepEqual(of("utan-hrv").missing, ["HRV", "Kostbetyg"], "nothing measured
 const fresh = of("ny-anvandare");
 assert.deepEqual(fresh.verdicts.map((v) => v.id), ["sleep", "rem", "steps"], "HRV waits for a normal, one day of meals is too few");
 assert.equal(verdict(fresh, "sleep").before, null);
+// Compared with the person's own variation: within half a standard deviation is as usual, beyond a whole one is clear.
+assert.deepEqual(["sleep", "deep", "steps", "diet"].map((id) => verdict(short, id).usual), ["klart mindre", "ungefär som vanligt", "klart mer", "ungefär som vanligt"]);
+const usual = (value, spread = 40) => assess({ sleep: { value, days: 7, normal: 420, normal_days: 30, spread } }).verdicts[0].usual;
+assert.deepEqual([usual(401), usual(400), usual(381), usual(380), usual(460), usual(420, 0), usual(410, 0), usual(410, null)],
+  ["ungefär som vanligt", "lite mindre", "lite mindre", "klart mindre", "klart mer", "ungefär som vanligt", "klart mindre", null]);
+assert.equal(verdict(fresh, "sleep").usual, null, "no history, no comparison");
 // A value shown as the limit reaches it, and one shown below does not.
 const at = (value) => assess({ sleep: { value, days: 7 } }).verdicts[0];
 assert.deepEqual([at(419.6).value, at(419.6).met, at(419.4).value, at(419.4).met], ["7 t", true, "6 t 59 min", false]);
@@ -41,27 +47,42 @@ assert.equal(assess({ glucose: { value: 5, days: 7 } }).verdicts.length, 0, "unk
 // ---- Reading numbers ----
 assert.deepEqual(quantities("5 t 58 min, 358 minuter och 5 timmar och 58 minuter"), ["358 min", "358 min", "358 min"]);
 assert.deepEqual(quantities("14 310 steg, 17 %, 17 procent, 43 ms och 72 av 100"), ["14310", "17 %", "17 %", "43 ms", "72", "100"]);
+assert.deepEqual(quantities("141 färre minuter och 3 390 fler steg"), ["141 min", "3390"]);
 assert.deepEqual(quantities("7 till 9 dagar, 2 procentenheter, 7 t"), ["7", "9", "2 pp", "420 min"]);
 
 // ---- The check ----
-const good = {
+const written = {
   summary: "Du rör dig mycket den här veckan, men sömnen hinner inte med. 4 av 8 mål är nådda.",
-  points: [
-    { criterion: "sleep", met: false, text: "Du sover 5 t 58 min i snitt, 1 t 3 min mindre än tidigare." },
-    { criterion: "hrv", met: false, text: "HRV ligger på 43 ms och ditt normala är 54 ms." },
-    { criterion: "steps", met: true, text: "Du går 14 310 steg om dagen, 3 390 steg mer än tidigare." },
-  ],
+  not_met: {
+    sleep: "Du sover 5 t 58 min per natt, klart kortare än du brukar.",
+    rem: "REM-sömnen är 1 t 11 min, också klart kortare än du brukar.",
+    hrv: "HRV ligger på 43 ms, klart lägre än du brukar.",
+    low_pulse: "Du har 561 min med låg puls, klart färre än du brukar.",
+  },
+  strengths: [{ criterion: "steps", text: "Du går 14 310 steg om dagen, klart fler än du brukar." }],
   connection: "Kortare nätter och lägre HRV kan hänga ihop.",
   focus: "sleep",
 };
+const good = compose(written, short);
+assert.deepEqual(good.points.map((p) => [p.criterion, p.met]), [["sleep", false], ["rem", false], ["hrv", false], ["low_pulse", false], ["steps", true]], "goals not met first");
+assert.equal(compose({ ...written, focus: "hrv" }, short).points[0].criterion, "hrv", "led by the one in focus");
+const second = { criterion: "diet", text: "Kostbetyget är 72 av 100, ungefär som vanligt." };
+assert.equal(compose({ ...written, strengths: [...written.strengths, second] }, short).points.length, 5, "one strength is enough");
 assert.equal(fault(good, short), null);
 const changed = (change) => { const copy = structuredClone(good); change(copy); return fault(copy, short); };
 assert.equal(changed((a) => (a.points[0].text = "Du sover 6 t 58 min i snitt.")), "unknown_number", "an invented number");
-assert.equal(changed((a) => (a.points[1].text = "HRV ligger på 43 %.")), "unknown_number", "the right number with the wrong unit");
-assert.equal(changed((a) => (a.points[1].text = "HRV ligger på 71 ms.")), "unknown_number");
+assert.equal(changed((a) => (a.points[2].text = "HRV ligger på 43 %.")), "unknown_number", "the right number with the wrong unit");
+assert.equal(changed((a) => (a.points[2].text = "HRV ligger på 71 ms.")), "unknown_number");
 assert.equal(changed((a) => (a.points[0].text = "Du går 14 310 steg.")), "unknown_number", "another value's number");
 assert.equal(changed((a) => (a.summary = "Du sover 20 % sämre.")), "unknown_number", "a share of its own");
 assert.equal(changed((a) => (a.points[0].met = true)), "wrong_verdict", "against the judgement");
+assert.equal(changed((a) => (a.points[0].text = "Du sover 5 t 58 min och når målet.")), "wrong_verdict");
+assert.equal(changed((a) => (a.points[4].text = "Du går 14 310 steg, under målet.")), "wrong_verdict");
+assert.equal(changed((a) => (a.points[0].text = "Du sover 5 t 58 min och når inte målet.")), null);
+assert.equal(changed((a) => a.points.splice(1, 1)), "left_out", "a goal that is not met is never skipped");
+assert.equal(changed((a) => (a.summary = "Du når 8 av 8 mål.")), "wrong_count");
+assert.equal(changed((a) => (a.summary = "Du når 4 av 4 mål.")), "wrong_count");
+assert.equal(changed((a) => (a.points[4] = { ...second, met: true })), null, "the diet's scale is not a count");
 assert.equal(changed((a) => (a.points[1].criterion = "sleep")), "repeated_criterion");
 assert.equal(changed((a) => (a.points[1].criterion = "glucose")), "unknown_criterion");
 assert.equal(changed((a) => (a.focus = "steps")), "focus", "focus on a goal that is met");
@@ -71,7 +92,7 @@ assert.equal(changed((a) => (a.summary = "")), "length");
 assert.equal(changed((a) => delete a.connection), "shape");
 for (const text of ["Det kan vara en infektion på väg.", "Prova melatonin.", "Det ökar risken, risk för hjärtat.", "Tecken på sömnapné.", "Kontakta din läkare."])
   assert.equal(changed((a) => (a.connection = text)), "medical", text);
-for (const text of ["Du sover en timme mindre.", "Du går dubbelt så mycket.", "Lägg dig en halvtimme tidigare."])
+for (const text of ["Du sover en timme mindre.", "Du går dubbelt så mycket.", "Lägg dig en halvtimme tidigare.", "Du når fyra av åtta mål."])
   assert.equal(changed((a) => (a.connection = text)), "number_in_words", text);
 assert.equal(changed((a) => (a.connection = "Sömnen och återhämtningen följs åt.")), null);
 
@@ -79,22 +100,37 @@ assert.equal(changed((a) => (a.connection = "Sömnen och återhämtningen följs
 for (const { id } of examples) {
   const assessment = of(id);
   if (assessment.verdicts.length) assert.equal(fault(fallback(assessment), assessment), null, `${id}: the ready-made text`);
+  // The API's rules for a schema: every object closed, every property required.
+  const closed = (node) => {
+    if (node?.type === "object") assert.deepEqual([node.additionalProperties, node.required], [false, Object.keys(node.properties)]);
+    for (const child of Object.values(node ?? {})) if (child && typeof child === "object") closed(child);
+  };
+  if (assessment.verdicts.length) closed(answerSchema(assessment));
 }
 
 // ---- What is asked ----
 const prompt = userPrompt(short);
-assert.ok(prompt.includes("5 t 58 min") && !prompt.includes("advice") && !prompt.includes("source"), "values, not advice");
+assert.ok(prompt.includes("5 t 58 min") && prompt.includes("klart mindre") && !prompt.includes("advice") && !prompt.includes("source"), "values, not advice");
+assert.ok(!/minst|7 t 1 min|1 t 3 min/.test(prompt), "neither goals nor differences in figures, so the text cannot fill up with them");
+assert.ok(!/glucose|blood/.test(prompt + SYSTEM_PROMPT));
+assert.deepEqual(answerSchema(short).properties.not_met.required, ["sleep", "rem", "hrv", "low_pulse"], "each goal that is not met has its own field");
+assert.deepEqual(answerSchema(short).properties.strengths.items.properties.criterion.enum, ["deep", "high_pulse", "steps", "diet"]);
+assert.equal(answerSchema(of("i-balans")).properties.not_met, undefined);
+// More than four goals not met: the first four of the list.
+const many = assess(Object.fromEntries(CRITERIA.map((c) => [c.id, { value: 1, days: 7, normal: 50, normal_days: 30, spread: 5 }])));
+assert.deepEqual([many.met, answerSchema(many).properties.not_met.required, answerSchema(many).properties.strengths], [0, ["sleep", "rem", "deep", "hrv"], undefined]);
+assert.equal(fault(fallback(many), many), null);
 assert.deepEqual(answerSchema(short).properties.focus.enum, ["sleep", "rem", "hrv", "low_pulse"]);
 assert.deepEqual(answerSchema(of("i-balans")).properties.focus.enum, ["none"]);
 
 // ---- The whole request ----
-async function ask(body, { signedIn = true, claim = "ok", written = { text: JSON.stringify(good), input_tokens: 1, output_tokens: 2 }, key = true, method = "POST" } = {}) {
+async function ask(body, { signedIn = true, claim = "ok", written: reply = { text: JSON.stringify(written), input_tokens: 1, output_tokens: 2 }, key = true, method = "POST" } = {}) {
   const seen = { claims: 0, questions: [], logs: [] };
   const response = await respond(
     new Request("http://localhost/analyze-health", { method, ...(method === "POST" ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {}) }), {
       signedIn: async () => signedIn,
       claim: async () => { seen.claims++; return claim; },
-      write: key ? async (question) => { seen.questions.push(question); return written; } : undefined,
+      write: key ? async (question) => { seen.questions.push(question); return reply; } : undefined,
       log: (message) => seen.logs.push(message),
     });
   return { status: response.status, body: await response.json(), ...seen };
@@ -125,7 +161,7 @@ const reasons = [
   [{ key: false }, "not_configured", 0], [{ written: { failed: "declined" } }, "declined", 1],
   [{ written: { text: "{", input_tokens: 1, output_tokens: 1 } }, "unreadable", 1],
   [{ written: { text: "null", input_tokens: 1, output_tokens: 1 } }, "shape", 1],
-  [{ written: { text: JSON.stringify({ ...good, summary: "Du sover 9 t." }), input_tokens: 1, output_tokens: 1 } }, "unknown_number", 1],
+  [{ written: { text: JSON.stringify({ ...written, summary: "Du sover 9 t." }), input_tokens: 1, output_tokens: 1 } }, "unknown_number", 1],
 ];
 for (const [options, reason, claims] of reasons) {
   const ready = await ask(example, options);
